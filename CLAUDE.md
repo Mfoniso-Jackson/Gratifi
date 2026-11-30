@@ -20,7 +20,7 @@ is the long-term product.
 
 ## Current stage: 1, prove the UK
 
-- **Feature freeze** until the 3-venue pilot has 30 days of data (decision on 31 December 2026).
+- **Feature freeze** until the 3-venue pilot has 30 days of data (pilot venues live by 15 December 2026; decision on 15 January 2027).
   Only fix what the test run or pilot venues turn up, unless the owner asks for something else.
 - Before building anything new, ask: does it help the pilot succeed, or the worker account later?
   If neither, suggest deferring it.
