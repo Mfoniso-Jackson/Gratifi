@@ -96,3 +96,12 @@ Use this checklist after the repo is deployed and before taking live payments.
 - Make a test-mode refund of a tip and check the venue's transfer shows a reversal and a row appears in
   `payment_adjustments`.
 - Decide whether Stripe's dispute fee should be charged to the venue (currently GratiFi pays it).
+
+## Close public reads (migration 016)
+
+- Apply `supabase/migrations/016_close_public_reads.sql` before the first live tip. It removes the two
+  policies that let anyone with the public key read every column of active venues and staff (contact
+  details, feedback, Stripe fields, sign-in IDs). Pages and the public API read on the server and show
+  public fields only.
+- Check it worked: with the public (anon) key, `select * from venues` and `select * from workers`
+  should return no rows. Then open a staff tip page and a venue page and check they still load.

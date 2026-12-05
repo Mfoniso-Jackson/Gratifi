@@ -69,6 +69,21 @@ function embedRelations(data: DemoData, row: Row, columns: string) {
   return out;
 }
 
+/**
+ * Keeps only the selected columns, like Supabase: "id, name, venues(name)" returns id, name and the
+ * embedded venues. "*" anywhere in the list keeps every column.
+ */
+function pickColumns(row: Row, columns: string) {
+  const parts = columns.replace(/\([^)]*\)/g, "()").split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0 || parts.includes("*")) return row;
+  const out: Row = {};
+  for (const part of parts) {
+    const name = part.replace(/\(\)$/, "").split(":").pop()!.trim();
+    if (name in row) out[name] = row[name];
+  }
+  return out;
+}
+
 class DemoQuery implements PromiseLike<Result> {
   private filters: Array<(row: Row) => boolean> = [];
   private orders: Array<[string, boolean]> = [];
@@ -208,6 +223,7 @@ class DemoQuery implements PromiseLike<Result> {
       });
     }
     if (this.limitCount !== null) result = result.slice(0, this.limitCount);
+    result = result.map((row) => pickColumns(row, this.columns));
 
     if (this.mode === "many") return { data: result, error: null, count: result.length };
     if (result.length === 0) {

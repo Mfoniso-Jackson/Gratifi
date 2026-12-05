@@ -23,8 +23,8 @@ staff, not on the tip itself.
 | 3. Enter the US | 2 to 4 | A US lighthouse city; worker accounts | Strong, repeatable US growth |
 | 4. Global platform | 4 to 7 | Ireland, Canada, Australia, Europe via partners; hiring and worker money tools | Several revenue streams at global scale |
 
-**We are in stage 1.** Feature freeze until the pilot has 30 days of data (decision on 31 December
-2026). Code changes are fixes for what the test run and pilot venues turn up.
+**We are in stage 1.** Feature freeze until the pilot has 30 days of data (pilot venues live by
+1 February 2027; decision on 3 March 2027). Code changes are fixes for what the test run and pilot venues turn up.
 
 ## Where the revenue comes from
 

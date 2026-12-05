@@ -28,17 +28,31 @@ export function DreamTipForm({
   workerName: string;
   dream: Dream | null;
 }) {
-  const [amount, setAmount] = useState(500);
+  // Nothing is pre-selected: the customer chooses an amount themselves (product rule 7).
+  const [amount, setAmount] = useState<number | null>(null);
   const [linked, setLinked] = useState(Boolean(dream));
   const [coverFee, setCoverFee] = useState(false);
-  const fee = coverFeePence(amount);
-  const preview = dream && linked ? dreamContribution(dream, amount) : null;
+  const fee = amount === null ? 0 : coverFeePence(amount);
+  const preview = dream && linked && amount !== null ? dreamContribution(dream, amount) : null;
   const afterPercent = preview && dream ? Math.min(100, Math.round((preview.after / dream.target_pence) * 100)) : 0;
 
   return (
     <form action="/api/v1/recognitions" method="post" className="mt-8 grid gap-6">
       <input type="hidden" name="workerId" value={workerId} />
       <input type="hidden" name="venueId" value={venueId} />
+
+      <label className="grid gap-2">
+        <span className="text-sm font-medium">
+          Add a note <span className="font-normal text-ink/50">(optional)</span>
+        </span>
+        <textarea
+          name="message"
+          maxLength={280}
+          rows={3}
+          placeholder={`What did ${workerName} do that made your day?`}
+          className="rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-ink/40"
+        />
+      </label>
 
       <fieldset>
         <legend className="text-sm font-medium">Choose an amount</legend>
@@ -54,6 +68,7 @@ export function DreamTipForm({
                 value={value}
                 checked={amount === value}
                 onChange={() => setAmount(value)}
+                required
                 className="sr-only"
               />
               {pounds(value)}
@@ -86,39 +101,30 @@ export function DreamTipForm({
         </label>
       )}
 
-      <label className="grid gap-2">
-        <span className="text-sm font-medium">
-          Add a note <span className="font-normal text-ink/50">(optional)</span>
-        </span>
-        <textarea
-          name="message"
-          maxLength={280}
-          rows={3}
-          placeholder={`What did ${workerName} do that made your day?`}
-          className="rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-ink/40"
-        />
-      </label>
-
-      {/* Unticked by default: the customer opts in to paying the fee. */}
-      <label className="flex cursor-pointer items-center gap-3 text-sm text-ink/80">
-        <input
-          type="checkbox"
-          name="coverFee"
-          checked={coverFee}
-          onChange={(event) => setCoverFee(event.target.checked)}
-          className="h-5 w-5 accent-[#ff715b]"
-        />
-        <span>
-          Add {money(fee)} for the card fee so {workerName} gets the full {pounds(amount)}
-        </span>
-      </label>
+      {/* Shown once an amount is chosen. Unticked by default: the customer opts in to paying the fee. */}
+      {amount !== null && (
+        <label className="flex cursor-pointer items-center gap-3 text-sm text-ink/80">
+          <input
+            type="checkbox"
+            name="coverFee"
+            checked={coverFee}
+            onChange={(event) => setCoverFee(event.target.checked)}
+            className="h-5 w-5 accent-[#ff715b]"
+          />
+          <span>
+            Add {money(fee)} for the card fee so {workerName} gets the full {pounds(amount)}
+          </span>
+        </label>
+      )}
 
       <button className="rounded-full bg-coral px-5 py-4 text-lg font-semibold text-ink transition hover:bg-[#ff8a77]">
-        {preview
-          ? `Send ${pounds(amount)} to ${workerName}'s dream`
-          : coverFee
-            ? `Continue to payment · ${pounds(amount + fee)}`
-            : "Continue to payment"}
+        {amount === null
+          ? "Continue to payment"
+          : preview
+            ? `Send ${pounds(amount)} to ${workerName}'s dream`
+            : coverFee
+              ? `Continue to payment · ${pounds(amount + fee)}`
+              : "Continue to payment"}
       </button>
       <p className="-mt-2 text-center text-sm text-ink/50">Secure checkout with Stripe · No account needed</p>
     </form>
