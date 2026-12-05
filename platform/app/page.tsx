@@ -105,7 +105,10 @@ function PhonePreview() {
               <p className="text-sm text-ink/60">Barista</p>
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-4 gap-2 text-sm font-semibold">
+          <div className="mt-5 rounded-xl bg-white p-3 text-sm leading-6 text-ink/70 ring-1 ring-ink/10">
+            Best flat white in town, and you remembered my name!
+          </div>
+          <div className="mt-4 grid grid-cols-4 gap-2 text-sm font-semibold">
             {["£3", "£5", "£10", "£20"].map((amount) => (
               <span
                 key={amount}
@@ -114,9 +117,6 @@ function PhonePreview() {
                 {amount}
               </span>
             ))}
-          </div>
-          <div className="mt-4 rounded-xl bg-white p-3 text-sm leading-6 text-ink/70 ring-1 ring-ink/10">
-            Best flat white in town, and you remembered my name!
           </div>
           <div className="mt-4 rounded-full bg-coral py-3 text-center text-sm font-semibold text-ink">Send £5 thank-you</div>
           <p className="mt-3 text-center text-[11px] text-ink/40">Secured by Stripe · No account needed</p>

@@ -28,10 +28,21 @@ test("a customer can add the card fee so the full tip reaches staff", async ({ p
   await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
   await expect(page.getByRole("heading", { name: "Thank Tom" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue to payment" })).toBeVisible();
+  // No amount is pre-selected, and the card-fee option waits until one is chosen.
+  await expect(page.locator('input[name="amountPence"]:checked')).toHaveCount(0);
+  await expect(page.getByText("for the card fee")).toHaveCount(0);
+  await page.locator("label", { hasText: "£5" }).first().click();
   await page.getByLabel("Add 28p for the card fee so Tom gets the full £5").check();
   await expect(page.getByRole("button", { name: "Continue to payment · £5.28" })).toBeVisible();
   await page.locator("label", { hasText: "£3" }).first().click();
   await expect(page.getByRole("button", { name: "Continue to payment · £3.25" })).toBeVisible();
+});
+
+test("the tip page asks for the note before the amount", async ({ page }) => {
+  await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
+  const note = await page.getByRole("textbox", { name: /Add a note/ }).boundingBox();
+  const amounts = await page.getByText("Choose an amount").boundingBox();
+  expect(note!.y).toBeLessThan(amounts!.y);
 });
 
 test("an unknown venue shows a not-found page", async ({ page }) => {
