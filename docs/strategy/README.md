@@ -24,7 +24,7 @@ staff, not on the tip itself.
 | 4. Global platform | 4 to 7 | Ireland, Canada, Australia, Europe via partners; hiring and worker money tools | Several revenue streams at global scale |
 
 **We are in stage 1.** Feature freeze until the pilot has 30 days of data (pilot venues live by
-1 January 2027; decision on 1 February 2027). Code changes are fixes for what the test run and pilot venues turn up.
+1 February 2027; decision on 3 March 2027). Code changes are fixes for what the test run and pilot venues turn up.
 
 ## Where the revenue comes from
 
