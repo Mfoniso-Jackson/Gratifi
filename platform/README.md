@@ -72,10 +72,10 @@ pnpm seed:demo
 
 The MVP exposes internal v1 routes that are shaped for a future SDK:
 
-- `GET /api/v1/venues`
-- `POST /api/v1/venues`
-- `GET /api/v1/workers?venueId=...`
-- `POST /api/v1/workers`
+- `GET /api/v1/venues` (public fields only)
+- `POST /api/v1/venues` (GratiFi admins only; never sets Stripe or billing fields)
+- `GET /api/v1/workers?venueId=...` (public fields only)
+- `POST /api/v1/workers` (admins, or owners of that venue)
 - `GET /api/v1/recognitions`
 - `POST /api/v1/recognitions`
 - `GET /api/v1/verify/[recognitionHash]`

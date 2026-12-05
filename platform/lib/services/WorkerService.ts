@@ -1,10 +1,13 @@
+/** The staff fields anyone may see. The sign-in user id stays private. */
+export const PUBLIC_WORKER_COLUMNS = "id, venue_id, display_name, role, photo_url";
+
 export class WorkerService {
   constructor(private readonly db: any) {}
 
   listByVenue(venueId: string) {
     return this.db
       .from("workers")
-      .select("*")
+      .select(PUBLIC_WORKER_COLUMNS)
       .eq("venue_id", venueId)
       .eq("status", "active")
       .order("display_name");

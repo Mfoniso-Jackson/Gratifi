@@ -7,7 +7,7 @@ Public URL used for QR codes and Stripe redirects.
 Supabase project URL.
 
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`  
-Supabase anon key for public reads.
+Supabase anon key, used for sign-in. It can't read venue or staff tables (migration 016).
 
 `SUPABASE_SERVICE_ROLE_KEY`  
 Server-only key for trusted writes.
