@@ -103,6 +103,8 @@ Short, open questions. Write down exact words, not summaries.
 2. Did the tips reach you as you expected?
 3. Has anyone (customer or manager) mentioned it?
 4. If you changed job, would you want to take your thank-yous with you?
+5. (Day 25 only) How would you feel if you could no longer use GratiFi: very disappointed, somewhat
+   disappointed, or not disappointed? Why?
 
 **Owners (week 1 and day 25):**
 
@@ -110,6 +112,11 @@ Short, open questions. Write down exact words, not summaries.
 2. How do you handle tips and the tipping law today?
 3. What has GratiFi changed, if anything?
 4. Would you pay for it, and what would make it a clear yes?
+5. (Day 25 only) How would you feel if you could no longer use GratiFi: very disappointed, somewhat
+   disappointed, or not disappointed? Why?
+
+If 40% or more of staff and owners say "very disappointed", that's a strong sign GratiFi is loved, not
+just used.
 
 ## Sources
 
