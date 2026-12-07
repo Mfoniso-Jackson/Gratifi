@@ -1,0 +1,83 @@
+name: Database changes
+
+# Applies the files in platform/supabase/migrations to the live database. It only runs when started
+# by hand (Actions tab, "Database changes", "Run workflow"), and starts with a preview by default.
+#
+# Switch it on by adding one repository secret:
+#   SUPABASE_DB_URL  the database connection string from Supabase (Project settings, Database,
+#                    Connection string, "Session pooler"), with the password filled in.
+#
+# Modes:
+#   preview   lists the changes that would be applied, and changes nothing (the default)
+#   apply     applies them
+#   mark-done tells Supabase that changes up to "up_to" were already applied by hand in the SQL
+#             editor, so they aren't run twice. Use this once, before the first "apply".
+#
+# For a safety check, create a "production" environment in the repository settings with required
+# reviewers: each run then waits for approval.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview, apply or mark-done"
+        required: true
+        default: preview
+        type: choice
+        options: [preview, apply, mark-done]
+      up_to:
+        description: "mark-done only: the last change applied by hand, for example 016"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check the secret is set
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Add the SUPABASE_DB_URL repository secret first (see the top of this file)."
+            exit 1
+          fi
+      - name: Preview
+        if: inputs.mode == 'preview'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+      - name: Apply
+        if: inputs.mode == 'apply'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase db push --db-url "$SUPABASE_DB_URL"
+      - name: Mark changes applied by hand
+        if: inputs.mode == 'mark-done'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          UP_TO: ${{ inputs.up_to }}
+        run: |
+          if ! [[ "$UP_TO" =~ ^[0-9]{3}$ ]]; then
+            echo "::error::Set up_to to a three-digit change number, for example 016."
+            exit 1
+          fi
+          versions=$(ls supabase/migrations | sed -n 's/^\([0-9]\{3\}\)_.*\.sql$/\1/p' | awk -v max="$UP_TO" '$1 <= max')
+          echo "Marking as applied: $versions"
+          supabase migration repair --db-url "$SUPABASE_DB_URL" --status applied $versions

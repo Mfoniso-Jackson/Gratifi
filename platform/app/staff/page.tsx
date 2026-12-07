@@ -8,6 +8,7 @@ import { dreamView, latestDreamRow } from "@/lib/dreams/DreamService";
 import { DreamCard } from "@/components/DreamCard";
 import { DreamForm } from "./DreamForm";
 import { withdrawMyDream } from "./actions";
+import { recordTipView } from "@/lib/services/StaffService";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,8 @@ export default async function StaffPage() {
 
   const db = createServiceClient();
   const ids = workers.map((w) => w.id);
+  // One row per staff member per day, for the pilot's "staff reading their tips" measure.
+  await recordTipView(db, workers);
   const events = (((await db.from("recognition_events").select("*").in("worker_id", ids)).data ?? []) as any[]).sort((a, b) =>
     a.created_at < b.created_at ? 1 : -1
   );

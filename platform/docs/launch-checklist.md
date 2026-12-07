@@ -123,3 +123,18 @@ Use this checklist after the repo is deployed and before taking live payments.
 - After the lawyer's review, replace the time periods still in [square brackets] in the page code, then
   set `GRATIFI_LEGAL_APPROVED=true`.
 
+## Pilot scorecard and hiding notes (migration 018)
+
+- Apply `supabase/migrations/018_pilot_scorecard.sql`. It adds the staff tip views log, the owner's
+  "would pay" answer, and the time a note was hidden.
+- Set each pilot venue's start date so the scorecard on `/admin/pilot` counts from it.
+- Check a manager can press **Hide note** on the Tips page, and the note disappears from the staff view.
+
+## Automatic checks
+
+- Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and
+  without `--test` before the first real tip. It checks settings, every database change from 014 on,
+  that public reads are closed (016), and the Stripe webhook. It changes nothing.
+- Database changes can be applied from GitHub with the **Database changes** action (see
+  `docs/supabase.md`). Preview first.
+

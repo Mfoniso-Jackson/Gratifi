@@ -87,6 +87,15 @@ export default async function PilotVenuePage({ params }: { params: Promise<{ ven
           <Field name="follow_up_date" label="Follow-up date" type="date" value={venue.follow_up_date} />
         </div>
         <Textarea name="qr_placement_notes" label="QR placement notes" value={venue.qr_placement_notes} />
+        <label className="grid w-fit gap-1 text-sm">
+          <span className="font-medium">Day 25: would the owner pay for GratiFi?</span>
+          <select name="owner_would_pay" defaultValue={venue.owner_would_pay ?? ""} className="rounded-md border border-ink/15 px-3 py-2">
+            <option value="">Not asked yet</option>
+            <option value="yes">Yes</option>
+            <option value="unsure">Not sure</option>
+            <option value="no">No</option>
+          </select>
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input name="staff_training_completed" type="checkbox" defaultChecked={Boolean(venue.staff_training_completed)} />
           Staff training completed

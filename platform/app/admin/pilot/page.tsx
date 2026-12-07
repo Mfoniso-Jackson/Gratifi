@@ -3,12 +3,27 @@ import { requireGlobalAdmin } from "@/lib/auth/access";
 import { AdminShell, Stat } from "@/components/Shell";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatMoney, percent, PilotService } from "@/lib/services/PilotService";
+import { pilotScorecard } from "@/lib/services/PilotScorecard";
 
 export const dynamic = "force-dynamic";
 
 export default async function PilotDashboardPage() {
   await requireGlobalAdmin();
-  const metrics = await new PilotService(createServiceClient()).listPilotVenues();
+  const db = createServiceClient();
+  const metrics = await new PilotService(db).listPilotVenues();
+  const [workers, scans, tips, views] = await Promise.all([
+    db.from("workers").select("id, venue_id, status"),
+    db.from("qr_scans").select("venue_id, created_at"),
+    db.from("recognition_events").select("venue_id, created_at, message, stripe_status"),
+    db.from("staff_tip_views").select("worker_id, viewed_on")
+  ]);
+  const scorecard = pilotScorecard({
+    venues: metrics.map((m) => m.venue),
+    workers: workers.data ?? [],
+    scans: scans.data ?? [],
+    tips: tips.data ?? [],
+    views: views.data ?? []
+  });
   const totals = metrics.reduce(
     (acc, item) => ({
       venues: acc.venues + (item.venue.pilot_status !== "completed" ? 1 : 0),
@@ -34,6 +49,25 @@ export default async function PilotDashboardPage() {
         </div>
         <a className="rounded-md border border-ink/15 bg-white px-4 py-2" href="/api/admin/pilot/export">Export pilot CSV</a>
       </div>
+
+      <section aria-labelledby="scorecard" className="mt-6 rounded-md border border-ink/10 bg-white p-5">
+        <h2 id="scorecard" className="text-xl font-semibold">Pilot scorecard</h2>
+        <p className="mt-1 text-sm text-ink/60">
+          The four targets for the 3 March 2027 decision, from live and completed pilot venues since each one&apos;s start date.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {scorecard.map((line) => (
+            <div key={line.key} className="rounded-md border border-ink/10 p-4">
+              <p className="text-sm text-ink/60">{line.label}</p>
+              <p className="mt-1 text-2xl font-bold">{line.value === null ? "—" : percent(line.value)}</p>
+              <p className={`text-sm font-medium ${line.met === null ? "text-ink/50" : line.met ? "text-[#1f5c34]" : "text-[#b33a26]"}`}>
+                Target {line.key === "ownersWouldPay" ? "2 of 3" : `over ${percent(line.target)}`} · {line.met === null ? "not enough data" : line.met ? "on track" : "below target"}
+              </p>
+              <p className="mt-1 text-xs text-ink/50">{line.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Active pilot venues" value={String(totals.venues)} />

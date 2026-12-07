@@ -24,6 +24,22 @@ The pilot runs with 3 independent venues from 1 February to 2 March 2027. The de
 These match the stage 1 measures in `docs/strategy/README.md`. Write down what owners and staff say in
 their own words, as well as the numbers.
 
+## Pilot Scorecard
+
+The top of `/admin/pilot` works out the four targets automatically, from venues marked `live` or
+`completed`, counting only activity since each venue's pilot start date:
+
+- **Scans that become tips:** paid tips divided by QR scans and NFC taps. Refunded and disputed tips
+  don't count.
+- **Tips with a note:** paid tips with a note, divided by all paid tips.
+- **Staff reading their tips each week:** for each full week since the pilot started, the share of
+  active staff who opened their tips page at least once, averaged. Each visit is logged once a day per
+  staff member (migration 018).
+- **Owners who would pay:** owners who said yes, out of all pilot owners. Record each answer on the
+  venue's pilot profile ("Day 25: would the owner pay for GratiFi?").
+
+Set each venue's start date on its pilot profile, so set-up tests aren't counted.
+
 ## Exporting
 
 - Use `/admin/pilot` to export pilot CSV.

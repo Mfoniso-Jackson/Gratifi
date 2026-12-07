@@ -48,17 +48,12 @@ Nothing, unless a customer asks. Wearing the badge is enough. If a customer asks
 
 Notes go straight to staff, so a hurtful one can arrive. If it happens:
 
-1. The staff member or manager tells GratiFi the date, time and staff name (no need to forward the text).
-2. GratiFi hides the note the same day. Until there's a button for it, a GratiFi admin runs this in the
-   Supabase SQL editor, using the tip's ID from `/admin/tips`:
-
-   ```sql
-   update public.recognition_events set message = null where id = '<tip id>';
-   ```
-
-   The tip amount and the permanent record stay, so payroll and the records still match.
+1. The staff member tells their manager the date, time and staff name (no need to forward the text).
+2. The manager (or GratiFi) opens Tips in the dashboard and presses **Hide note** on that tip, the
+   same day. The text disappears from the staff view straight away. The tip amount and the permanent
+   record stay, so payroll and the records still match.
 3. Write it down in the pilot evidence log, with no customer details.
-4. If it happens more than once in the pilot, build a "Hide note" button for managers after the pilot.
+4. Tell GratiFi if it happens, so we can see how often it does.
 
 ## Follow-Up Questions
 

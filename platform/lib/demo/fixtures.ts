@@ -51,6 +51,7 @@ export function buildDemoData(): Record<string, Row[]> {
       qr_placement_notes: "Counter stand by the till, plus table cards on the window bar.",
       staff_training_completed: true,
       owner_feedback: "Staff love seeing the messages. Regulars have started asking for the card.",
+      owner_would_pay: "yes",
       staff_feedback: "The thank-you notes mean more than the money some days.",
       customer_feedback: "Quick — didn't need to download anything.",
       referral_source: "Local business network",
@@ -329,6 +330,15 @@ export function buildDemoData(): Record<string, Row[]> {
     }))
   );
 
+  // Staff opening their tips: most sample staff check in a few times a week (migration 018).
+  const staff_tip_views: Row[] = workers
+    .filter((w) => w.status !== "inactive")
+    .flatMap((w, i) =>
+      Array.from({ length: 21 }, (_, d) => d)
+        .filter((d) => (d + i) % 3 !== 0 && i % 4 !== 3)
+        .map((d) => ({ worker_id: w.id, venue_id: w.venue_id, viewed_on: daysAgo(d).slice(0, 10) }))
+    );
+
   const sponsor_views: Row[] = Array.from({ length: 40 }, (_, i) => ({
     id: demoUuid("de30f00b", i + 1),
     campaign_id: sponsor_campaigns[0].id,
@@ -378,6 +388,7 @@ export function buildDemoData(): Record<string, Row[]> {
     worker_dreams,
     dream_contributions,
     sponsor_views,
-    qr_scans
+    qr_scans,
+    staff_tip_views
   };
 }

@@ -19,6 +19,18 @@ async function retryRecord(formData: FormData) {
   revalidatePath("/admin/events");
 }
 
+/** Hides a rude or hurtful note. Owners can do this for their own venue; GratiFi admins for any. */
+async function hideNote(formData: FormData) {
+  "use server";
+  const context = await requireAdmin();
+  const db = createServiceClient();
+  const event = (await db.from("recognition_events").select("id, venue_id").eq("id", String(formData.get("eventId"))).maybeSingle()).data;
+  if (!event || !canAccessVenue(context, event.venue_id)) throw new Error("Tip not found.");
+  await db.from("recognition_events").update({ message: null, note_hidden_at: new Date().toISOString() }).eq("id", event.id);
+  revalidatePath("/admin/events");
+  revalidatePath("/staff");
+}
+
 const FILTERS = [
   ["all", "All"],
   ["reversed", "Refunded or disputed"],
@@ -92,7 +104,17 @@ export default async function TipsPage({ searchParams }: { searchParams: Promise
                   <td className="p-3 font-medium">{event.workers?.display_name}</td>
                   <td className="p-3">{event.venues?.name}</td>
                   <td className="p-3 tabular-nums">£{(event.amount_pence / 100).toFixed(2)}</td>
-                  <td className="max-w-[240px] p-3 text-ink/70"><span className="line-clamp-2">{event.message ?? "—"}</span></td>
+                  <td className="max-w-[240px] p-3 text-ink/70">
+                    <span className="line-clamp-2">{event.message ?? (event.note_hidden_at ? "Note hidden" : "—")}</span>
+                    {event.message && (
+                      <form action={hideNote} className="mt-1">
+                        <input type="hidden" name="eventId" value={event.id} />
+                        <button className="text-xs text-[#b33a26] underline" aria-label={`Hide note to ${event.workers?.display_name ?? "staff"}`}>
+                          Hide note
+                        </button>
+                      </form>
+                    )}
+                  </td>
                   <td className="p-3">{paymentPill(event.stripe_status)}</td>
                   <td className="p-3">
                     <div className="flex flex-wrap items-center gap-2">

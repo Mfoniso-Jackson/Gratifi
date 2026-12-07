@@ -79,3 +79,20 @@ test("an owner sets up payouts so tips are paid to their own Stripe account", as
   await expect(page.getByText("Taking card tips")).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Stripe dashboard" })).toBeVisible();
 });
+
+test("the pilot dashboard shows the scorecard for the four targets", async ({ page }) => {
+  await page.goto("/admin/pilot");
+  const scorecard = page.getByRole("region", { name: "Pilot scorecard" });
+  for (const label of ["Scans that become tips", "Tips with a note", "Staff reading their tips each week", "Owners who would pay"]) {
+    await expect(scorecard.getByText(label)).toBeVisible();
+  }
+});
+
+test("a manager hides a hurtful note and it disappears", async ({ page }) => {
+  await page.goto("/admin/events");
+  const hide = page.getByRole("button", { name: /^Hide note to / }).first();
+  const before = await page.getByRole("button", { name: /^Hide note to / }).count();
+  await hide.click();
+  await expect(page.getByRole("button", { name: /^Hide note to / })).toHaveCount(before - 1);
+  await expect(page.getByText("Note hidden").first()).toBeVisible();
+});

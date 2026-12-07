@@ -50,6 +50,13 @@ pnpm hardhat:test
 pnpm check:env
 ```
 
+   Before the test run and the live launch, run the full check with the deployment's settings loaded.
+   It also checks the database changes and the Stripe webhook, and changes nothing:
+
+```bash
+node --env-file=.env.production.local scripts/check-launch.mjs --test
+```
+
 7. Seed a pilot venue after Supabase is configured:
 
 ```bash

@@ -131,6 +131,7 @@ export class PilotService {
       qr_placement_notes: nullable(formData.get("qr_placement_notes")),
       staff_training_completed: formData.get("staff_training_completed") === "on",
       owner_feedback: nullable(formData.get("owner_feedback")),
+      owner_would_pay: ["yes", "no", "unsure"].includes(String(formData.get("owner_would_pay"))) ? String(formData.get("owner_would_pay")) : null,
       staff_feedback: nullable(formData.get("staff_feedback")),
       customer_feedback: nullable(formData.get("customer_feedback")),
       referral_source: nullable(formData.get("referral_source")),
