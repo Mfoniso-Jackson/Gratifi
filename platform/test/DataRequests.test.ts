@@ -16,11 +16,14 @@ describe("data requests", () => {
   });
 
   it("validates requests, and asks customers where they tipped", () => {
-    const ok = readDataRequest(form({ requesterType: "customer", requestType: "delete", email: "A@B.co", venueName: "Juniper", amount: "£5" }));
+    const ok = readDataRequest(form({ requesterType: "customer", requestType: "delete", email: "A@B.co", venueName: "Juniper", amount: "£5", cardLast4: "4242" }));
     expect(ok.errors).toEqual({});
-    expect(ok.input).toMatchObject({ email: "a@b.co", amountPence: 500 });
-    const bad = readDataRequest(form({ requesterType: "customer", requestType: "correct", email: "nope" }));
-    expect(Object.keys(bad.errors).sort()).toEqual(["details", "email", "venueName"]);
+    expect(ok.input).toMatchObject({ email: "a@b.co", amountPence: 500, cardLast4: "4242" });
+    const bad = readDataRequest(form({ requesterType: "customer", requestType: "correct", email: "nope", cardLast4: "42" }));
+    expect(Object.keys(bad.errors).sort()).toEqual(["cardLast4", "details", "email", "venueName"]);
+    const staff = readDataRequest(form({ requesterType: "staff", requestType: "access", email: "s@b.co", cardLast4: "1234" }));
+    expect(staff.errors).toEqual({});
+    expect(staff.input.cardLast4).toBeNull();
   });
 
   it("sets the reply deadline one calendar month out", () => {

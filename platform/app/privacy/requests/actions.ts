@@ -28,6 +28,7 @@ export async function submitDataRequest(_previous: DataRequestState, formData: F
     venue_name: input.venueName,
     tip_date: input.tipDate,
     amount_pence: input.amountPence,
+    card_last4: input.cardLast4,
     details: input.details,
     status: "received",
     due_on: dueOn

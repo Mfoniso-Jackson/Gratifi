@@ -1,7 +1,7 @@
 # Environment Variables
 
 `NEXT_PUBLIC_APP_URL`  
-Public URL used for QR codes and Stripe redirects.
+Public URL used for QR codes, Stripe redirects, and the sitemap and robots file (`/sitemap.xml`, `/robots.txt`).
 
 `NEXT_PUBLIC_SUPABASE_URL`  
 Supabase project URL.
@@ -44,3 +44,32 @@ Deployed contract address.
 
 `MIN_TIP_AMOUNT_PENCE` / `MAX_TIP_AMOUNT_PENCE`  
 Server-side payment amount limits.
+
+## Privacy notice and terms
+
+These fill in the business details on `/privacy` and `/terms`. They're kept out of the code so the
+public repository doesn't hold them. Anything not set shows in [square brackets] and is listed in the
+page's draft banner. The pages are built ahead of time, so redeploy after changing them.
+
+`GRATIFI_LEGAL_COMPANY_NAME`, `GRATIFI_LEGAL_COMPANY_NUMBER`, `GRATIFI_LEGAL_ADDRESS`  
+The company that runs GratiFi, as registered at Companies House.
+
+`GRATIFI_LEGAL_JURISDICTION`  
+Where the company is registered and whose law governs the terms, for example `England and Wales`.
+
+`GRATIFI_LEGAL_PRIVACY_EMAIL`, `GRATIFI_LEGAL_CONTACT_EMAIL`  
+Where people send privacy questions and general questions.
+
+`GRATIFI_LEGAL_ICO_NUMBER`  
+Registration number with the Information Commissioner's Office.
+
+`GRATIFI_LEGAL_DATA_REGION`  
+Where the Supabase database is hosted, for example `London (UK)`.
+
+`GRATIFI_LEGAL_UPDATED`  
+The "Last updated" date shown on both pages.
+
+`GRATIFI_LEGAL_APPROVED`  
+Set to `true` only after the lawyer has signed off both pages. With every detail above set too, the
+draft banner and the "For review" boxes disappear. Time periods in the text (how long data is kept, the
+complaint window) are edited in the page code once the lawyer decides them.

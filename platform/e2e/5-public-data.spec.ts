@@ -26,3 +26,13 @@ test("the venue API ignores Stripe and contact fields", async ({ request }) => {
   expect(body).not.toContain("acct_attacker");
   expect(body).not.toContain("x@example.com");
 });
+
+test("search engines get a sitemap of public pages and are kept out of staff and admin pages", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  for (const path of ["/admin", "/staff", "/tip", "/api"]) expect(robots).toContain(`Disallow: ${path}`);
+  expect(robots).toContain("/sitemap.xml");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/for-venues");
+  expect(sitemap).not.toContain("/tip/");
+  expect(sitemap).not.toContain("/admin");
+});

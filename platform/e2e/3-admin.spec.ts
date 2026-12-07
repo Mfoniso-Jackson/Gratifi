@@ -40,13 +40,15 @@ test("a customer's deletion request is received and handled", async ({ page }) =
   await page.getByLabel("I'd like you to").selectOption("delete");
   await page.getByLabel("Email for our reply").fill("tipper@example.com");
   await page.getByLabel("Venue", { exact: true }).fill("Juniper");
+  await page.getByLabel("Last 4 digits of the card you paid with").fill("4242");
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText(/Your reference is DR-/)).toBeVisible();
 
   await page.goto("/admin/data-requests");
   await page.getByRole("link", { name: "DR-4F2A9C1E" }).click();
   await expect(page.getByRole("heading", { name: "DR-4F2A9C1E" })).toBeVisible();
-  const tips = page.locator('input[name="tipIds"]');
+  await expect(page.getByText("ends 4242").first()).toBeVisible();
+  const tips = page.locator('input[name="tipIds"]:not([disabled])');
   await expect(tips.first()).toBeVisible();
   await tips.first().check();
   await page.getByLabel("I've confirmed this is the person").check();

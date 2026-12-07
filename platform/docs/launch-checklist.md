@@ -105,3 +105,21 @@ Use this checklist after the repo is deployed and before taking live payments.
   public fields only.
 - Check it worked: with the public (anon) key, `select * from venues` and `select * from workers`
   should return no rows. Then open a staff tip page and a venue page and check they still load.
+
+## Customer data requests check the card (migration 017)
+
+- Apply `supabase/migrations/017_data_request_card_check.sql`.
+- Customers now give the last 4 digits of the card they paid with. The admin page checks them against
+  the card Stripe holds for each matching tip, and only tips paid with that card can be sent or deleted.
+- Test it with a live test-mode tip: send a request with the right digits (the tip can be selected) and
+  with wrong digits (it can't).
+
+## Website listing and legal pages
+
+- Set `NEXT_PUBLIC_APP_URL` to the real address, then check `/sitemap.xml` and `/robots.txt` use it.
+  Staff tip pages, admin and staff areas are kept out of search on purpose.
+- Fill in the `GRATIFI_LEGAL_*` business details (see `docs/environment.md`) and redeploy. The draft
+  banner on `/privacy` lists anything still missing.
+- After the lawyer's review, replace the time periods still in [square brackets] in the page code, then
+  set `GRATIFI_LEGAL_APPROVED=true`.
+

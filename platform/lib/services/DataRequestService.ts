@@ -16,6 +16,8 @@ export interface DataRequestInput {
   venueName: string | null;
   tipDate: string | null;
   amountPence: number | null;
+  /** Last 4 digits of the card a customer paid with: our proof they left the tip. */
+  cardLast4: string | null;
   details: string | null;
 }
 
@@ -35,6 +37,7 @@ export function readDataRequest(formData: FormData): { input: DataRequestInput; 
     venueName: text("venueName") || null,
     tipDate: text("tipDate") || null,
     amountPence: amount !== null && Number.isFinite(amount) ? amount : null,
+    cardLast4: text("cardLast4").replace(/\s/g, "") || null,
     details: text("details").slice(0, 2000) || null
   };
   const errors: DataRequestErrors = {};
@@ -42,6 +45,10 @@ export function readDataRequest(formData: FormData): { input: DataRequestInput; 
   if (!REQUESTS.includes(input.requestType)) errors.requestType = "Choose what you'd like us to do.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) errors.email = "Enter an email address we can reply to.";
   if (input.requesterType === "customer" && !input.venueName) errors.venueName = "Tell us where you left the tip so we can find it.";
+  if (input.requesterType === "customer" && !/^\d{4}$/.test(input.cardLast4 ?? "")) {
+    errors.cardLast4 = "Enter the last 4 digits of the card you paid with, so we know the tip was yours.";
+  }
+  if (input.requesterType !== "customer") input.cardLast4 = null;
   if (input.tipDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.tipDate)) errors.tipDate = "Enter a date.";
   if (input.requestType === "correct" && !input.details) errors.details = "Tell us what needs correcting.";
   return { input, errors };

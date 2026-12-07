@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/Shell";
+import { legalDetails, legalPagesInForce } from "@/lib/legal";
 
 /** Layout for the privacy notice and terms: a draft banner, contents list and readable column. */
 export function LegalPage({
@@ -15,13 +16,18 @@ export function LegalPage({
   sections: Array<[id: string, label: string]>;
   children: React.ReactNode;
 }) {
+  const inForce = legalPagesInForce();
+  const { missing } = legalDetails();
   return (
     <PublicShell>
       <article className="mx-auto max-w-3xl px-5 pb-16 pt-6 md:pt-10">
-        <div className="rounded-xl border border-[#e8c96a] bg-[#fff6e5] p-4 text-sm leading-6">
-          <strong>Draft for legal review.</strong> This page is not yet in force. Text in [square brackets] needs filling in, and
-          the boxes marked &ldquo;For review&rdquo; are questions for a lawyer.
-        </div>
+        {!inForce && (
+          <div className="rounded-xl border border-[#e8c96a] bg-[#fff6e5] p-4 text-sm leading-6">
+            <strong>Draft for legal review.</strong> This page is not yet in force. Text in [square brackets] needs filling in, and
+            the boxes marked &ldquo;For review&rdquo; are questions for a lawyer.
+            {missing.length > 0 && <span className="mt-1 block text-ink/60">Business details still to set: {missing.join(", ")}.</span>}
+          </div>
+        )}
         <h1 className="mt-6 text-4xl font-bold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-ink/50">Last updated {updated}</p>
         <p className="mt-4 text-lg leading-8 text-ink/80">{intro}</p>
@@ -43,6 +49,7 @@ export function LegalPage({
 
 /** A question for the lawyer, shown only while the page is a draft. */
 export function ForReview({ children }: { children: React.ReactNode }) {
+  if (legalPagesInForce()) return null;
   return (
     <aside className="mt-3 rounded-lg border-l-4 border-[#e8c96a] bg-[#fffaf0] px-4 py-2 text-sm leading-6 text-ink/70">
       <strong className="text-ink">For review:</strong> {children}

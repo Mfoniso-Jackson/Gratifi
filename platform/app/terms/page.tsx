@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ForReview, LegalPage } from "@/components/LegalPage";
+import { legalDetails } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms · GratiFi" };
 
@@ -17,17 +18,18 @@ const sections: Array<[string, string]> = [
 ];
 
 export default function TermsPage() {
+  const legal = legalDetails().values;
   return (
     <LegalPage
       title="Terms"
-      updated="[date]"
+      updated={legal.updated}
       intro="These terms cover using GratiFi to leave a tip, to receive tips, or to run GratiFi at your venue. They're written to be read, so they're short."
       sections={sections}
     >
       <section id="about">
         <h2>1. About these terms</h2>
         <p>
-          GratiFi is run by [company name] (&ldquo;we&rdquo;), company number [number], [registered address]. By leaving a tip, signing in,
+          GratiFi is run by {legal.companyName} (&ldquo;we&rdquo;), company number {legal.companyNumber}, {legal.registeredAddress}. By leaving a tip, signing in,
           or signing up a venue, you agree to these terms. Our <Link href="/privacy" className="underline">privacy notice</Link> explains
           how we use personal data.
         </p>
@@ -129,8 +131,8 @@ export default function TermsPage() {
         <h2>9. General</h2>
         <ul>
           <li>We may update these terms. We&apos;ll change the date above, and give venues at least 30 days&apos; notice of changes that affect them.</li>
-          <li>These terms are governed by the law of [England and Wales]. If you live in Scotland or Northern Ireland, you can also bring a claim there.</li>
-          <li>Questions? Contact us at [hello@example.com].</li>
+          <li>These terms are governed by the law of {legal.jurisdiction}. If you live in Scotland or Northern Ireland, you can also bring a claim there.</li>
+          <li>Questions? Contact us at {legal.contactEmail}.</li>
         </ul>
       </section>
     </LegalPage>

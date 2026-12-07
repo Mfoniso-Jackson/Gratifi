@@ -8,6 +8,8 @@ import { isDemoMode } from "@/lib/demo/mode";
 import { createServiceClient } from "@/lib/supabase/server";
 import { findUserIdByEmail } from "@/lib/supabase/authUsers";
 import { eraseStaff, eraseTipNotes, matchCustomerTips } from "@/lib/services/DataRequestService";
+import { lookUpCardDigits, paidWithCard, verifiedCustomerTipIds } from "@/lib/services/CardCheck";
+import { intentRetriever } from "@/lib/payments/retrieveIntent";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +40,12 @@ async function eraseSelected(formData: FormData) {
   if (!request) throw new Error("Request not found.");
   // Access and correction requests never erase anything.
   if (request.request_type !== "delete") throw new Error("Only deletion requests can erase data.");
-  const workerIds = formData.getAll("workerIds").map(String);
-  const tipIds = formData.getAll("tipIds").map(String);
+  const isCustomer = request.requester_type === "customer";
+  // Customers can only have notes erased for tips paid with the card they named; staff records are for everyone else.
+  const workerIds = isCustomer ? [] : formData.getAll("workerIds").map(String);
+  const tipIds = isCustomer
+    ? await verifiedCustomerTipIds(db, formData.getAll("tipIds").map(String), request.card_last4 ?? null, intentRetriever())
+    : [];
 
   let staffErased = 0;
   if (workerIds.length) {
@@ -103,6 +109,9 @@ export default async function DataRequestPage({
       )
     : [];
   const tips = matchingTips.slice(0, TIP_LIMIT);
+  // Proof the customer paid: compare the card digits they gave with the card on each tip.
+  const cardLast4: string | null = request.card_last4 ?? null;
+  const digits = isCustomer && cardLast4 ? await lookUpCardDigits(tips.map((t) => t.stripe_payment_intent_id).filter(Boolean), intentRetriever()) : new Map<string, string[]>();
 
   return (
     <AdminShell>
@@ -116,6 +125,7 @@ export default async function DataRequestPage({
         <div><dt className="text-ink/50">Request</dt><dd className="font-medium">{request.request_type === "access" ? "Send a copy of their data" : request.request_type === "delete" ? "Delete their data" : "Correct their data"}</dd></div>
         <div><dt className="text-ink/50">From</dt><dd className="font-medium">{request.requester_type.replace("_", " ")} · {request.email}{request.name ? ` (${request.name})` : ""}</dd></div>
         {isCustomer && <div><dt className="text-ink/50">Their tip</dt><dd>{request.venue_name ?? "—"} · {request.tip_date ?? "any date"} · {pounds(request.amount_pence)}</dd></div>}
+        {isCustomer && <div><dt className="text-ink/50">Card they paid with</dt><dd>{cardLast4 ? `ends ${cardLast4}` : "Not given. Ask for the last 4 digits before sending or deleting anything."}</dd></div>}
         {request.details && <div className="sm:col-span-2"><dt className="text-ink/50">Details</dt><dd className="whitespace-pre-wrap">{request.details}</dd></div>}
         {request.admin_note && <div className="sm:col-span-2"><dt className="text-ink/50">Log</dt><dd className="whitespace-pre-wrap font-mono text-xs">{request.admin_note}</dd></div>}
       </dl>
@@ -140,15 +150,21 @@ export default async function DataRequestPage({
               {matchingTips.length > tips.length && (
                 <p className="text-ink/60">Showing the newest {tips.length} of {matchingTips.length} matching tips. Search above to find others.</p>
               )}
-              {tips.map((t) => (
-                <label key={t.id} className="flex items-start gap-3 rounded-lg bg-[#f6f7f2] p-3">
-                  <input type="checkbox" name="tipIds" value={t.id} className="mt-1" />
-                  <span>
-                    {day(t.created_at)} · {t.venues?.name} · {pounds(t.amount_pence)} to {t.workers?.display_name}
-                    <span className="block text-ink/60">{t.message ? `“${t.message}”` : "No note"}</span>
-                  </span>
-                </label>
-              ))}
+              {tips.map((t) => {
+                const paid = paidWithCard(t, cardLast4, digits);
+                return (
+                  <label key={t.id} className={`flex items-start gap-3 rounded-lg p-3 ${paid ? "bg-[#f6f7f2]" : "bg-[#f6f7f2]/50 text-ink/50"}`}>
+                    <input type="checkbox" name="tipIds" value={t.id} disabled={!paid} className="mt-1" />
+                    <span>
+                      {day(t.created_at)} · {t.venues?.name} · {pounds(t.amount_pence)} to {t.workers?.display_name}
+                      <span className="block text-ink/60">{paid ? (t.message ? `“${t.message}”` : "No note") : "Note hidden"}</span>
+                      <span className={`block text-xs ${paid ? "text-[#1f5c34]" : "text-[#b33a26]"}`}>
+                        {paid ? `Paid with their card (ends ${cardLast4})` : "Not paid with the card they named, so it can't be sent or deleted"}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           )
         ) : (

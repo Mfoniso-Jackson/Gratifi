@@ -1,6 +1,6 @@
 # Pilot Setup Guide
 
-Use the pilot module to prepare and track a 5-10 venue validation run.
+Use the pilot module to prepare and track the 3-venue pilot (venues live by 1 February 2027).
 
 ## Setup Steps
 

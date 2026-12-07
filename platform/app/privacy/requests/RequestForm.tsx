@@ -64,7 +64,8 @@ export function RequestForm() {
       {who === "customer" && (
         <fieldset className="grid gap-4 rounded-xl bg-paper p-4 ring-1 ring-ink/10">
           <legend className="px-1 text-sm font-medium">Help us find your tip (we don&apos;t keep customer accounts)</legend>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <p className="text-sm text-ink/60">We only send or delete a note once we&apos;ve checked it was paid with your card, so nobody else can get it.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label htmlFor="venueName" className="grid min-w-0 gap-1.5 text-sm">
               Venue
               <input id="venueName" name="venueName" className={input} />
@@ -78,6 +79,12 @@ export function RequestForm() {
             <label htmlFor="amount" className="grid min-w-0 gap-1.5 text-sm">
               Amount (£)
               <input id="amount" name="amount" inputMode="decimal" className={input} />
+            </label>
+            <label htmlFor="cardLast4" className="grid min-w-0 gap-1.5 text-sm">
+              Last 4 digits of the card you paid with
+              <input id="cardLast4" name="cardLast4" inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" required className={input} />
+              <span className="text-ink/50">On your bank statement or receipt. Never send your full card number.</span>
+              <Error text={state.errors.cardLast4} />
             </label>
           </div>
         </fieldset>

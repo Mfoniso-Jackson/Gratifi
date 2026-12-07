@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PublicShell } from "@/components/Shell";
 import { SignupForm } from "./SignupForm";
 
@@ -8,6 +9,11 @@ const steps = [
   ["Add your team", "Names and roles; photos if you like."],
   ["Print your QR card", "Counter, table or mirror. You're live."]
 ];
+
+export const metadata: Metadata = {
+  title: "GratiFi for venues: help your team feel thanked",
+  description: "Customers leave your staff a note and a tip by QR code or NFC card. Tips go to your own Stripe account and reach staff in full through payroll."
+};
 
 export default async function ForVenuesPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const { ref } = await searchParams;

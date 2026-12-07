@@ -350,6 +350,7 @@ export function buildDemoData(): Record<string, Row[]> {
       venue_name: "Juniper and Oak",
       tip_date: String(sampleTip.created_at).slice(0, 10),
       amount_pence: sampleTip.amount_pence,
+      card_last4: "4242",
       details: "Please delete the note I left.",
       status: "received",
       due_on: dateOnly(29),

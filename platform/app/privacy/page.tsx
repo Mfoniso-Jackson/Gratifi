@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ForReview, LegalPage } from "@/components/LegalPage";
+import { legalDetails } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Privacy notice · GratiFi" };
 
@@ -18,20 +19,21 @@ const sections: Array<[string, string]> = [
 ];
 
 export default function PrivacyPage() {
+  const legal = legalDetails().values;
   return (
     <LegalPage
       title="Privacy notice"
-      updated="[date]"
+      updated={legal.updated}
       intro="GratiFi lets customers thank the people who served them with a tip and a note. This notice explains what personal data we hold when you use GratiFi, why, and what you can do about it."
       sections={sections}
     >
       <section id="who">
         <h2>1. Who we are</h2>
         <p>
-          GratiFi is run by [company name], a company registered in [England and Wales] (company number [number]), at [registered
-          address]. We are the controller of the personal data described here. Contact us at [privacy@example.com].
+          GratiFi is run by {legal.companyName}, a company registered in {legal.jurisdiction} (company number {legal.companyNumber}), at{" "}
+          {legal.registeredAddress}. We are the controller of the personal data described here. Contact us at {legal.privacyEmail}.
         </p>
-        <p className="mt-2">Our registration number with the Information Commissioner&apos;s Office (ICO) is [number].</p>
+        <p className="mt-2">Our registration number with the Information Commissioner&apos;s Office (ICO) is {legal.icoNumber}.</p>
         <ForReview>Confirm whether GratiFi or the venue is the controller for each type of data (or whether they are joint controllers), especially tip notes that venues can see. Tips are paid to the venue, which passes them to staff through payroll.</ForReview>
       </section>
 
@@ -109,7 +111,7 @@ export default function PrivacyPage() {
       <section id="transfers">
         <h2>6. Where it&apos;s stored</h2>
         <p>
-          Our database is hosted in [region]. Some of our providers may process data outside the UK. Where they do, we use the
+          Our database is hosted in {legal.dataRegion}. Some of our providers may process data outside the UK. Where they do, we use the
           safeguards UK law requires, such as the UK International Data Transfer Agreement or Addendum.
         </p>
         <ForReview>Confirm each provider&apos;s region and transfer mechanism, and list them.</ForReview>
