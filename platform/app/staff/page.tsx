@@ -107,16 +107,16 @@ export default async function StaffPage() {
             <div key={event.id} className="rounded-xl border border-ink/10 bg-white p-4">
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="font-semibold tabular-nums">{pounds(event.amount_pence)}</span>
-                <span className="text-ink/50">
+                <span className="text-ink/60">
                   {day(event.created_at)}
                   {!isCounted(event) && <span className="ml-2 rounded-full bg-paper px-2 py-0.5 ring-1 ring-ink/10">{String(event.stripe_status).replaceAll("_", " ")}</span>}
                 </span>
               </div>
-              <p className="mt-1 leading-7 text-ink/80">{event.message ? `“${event.message}”` : <span className="text-ink/40">No note</span>}</p>
+              <p className="mt-1 leading-7 text-ink/80">{event.message ? `“${event.message}”` : <span className="text-ink/60">No note</span>}</p>
             </div>
           ))}
         </div>
-        <p className="mt-8 text-sm text-ink/50">
+        <p className="mt-8 text-sm text-ink/60">
           Tips are paid by your venue, usually with your wages. Questions about payments go to your manager.{" "}
           <Link href="/" className="underline">GratiFi</Link>
         </p>

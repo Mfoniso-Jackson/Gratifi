@@ -29,7 +29,7 @@ export function LegalPage({
           </div>
         )}
         <h1 className="mt-6 text-4xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm text-ink/50">Last updated {updated}</p>
+        <p className="mt-2 text-sm text-ink/60">Last updated {updated}</p>
         <p className="mt-4 text-lg leading-8 text-ink/80">{intro}</p>
         <nav aria-label="Contents" className="mt-6 rounded-xl border border-ink/10 bg-white p-4 text-sm">
           <p className="font-semibold">Contents</p>

@@ -23,7 +23,7 @@ export default async function ForVenuesPage({ searchParams }: { searchParams: Pr
     <PublicShell>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-6 md:grid-cols-[1fr_1.1fr] md:pt-12">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-coral">For venues</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-coral-deep">For venues</p>
           <h1 className="mt-2 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Try GratiFi free for 30 days</h1>
           <p className="mt-4 max-w-md text-lg leading-8 text-ink/70">
             Let customers thank your team by name, with a tip and a note. Every penny of every tip goes to your staff.

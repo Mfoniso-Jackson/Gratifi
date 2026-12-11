@@ -9,6 +9,8 @@ const config: Config = {
         paper: "#fbfaf7",
         mint: "#d9f4df",
         coral: "#ff715b",
+        // Coral for text: the bright coral is too faint to read on light backgrounds.
+        "coral-deep": "#c8402b",
         steel: "#355070"
       }
     }

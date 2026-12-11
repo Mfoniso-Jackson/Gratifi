@@ -43,7 +43,7 @@ export default async function SponsorsPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={sponsor.logo_url} alt="" className="h-10 w-14 rounded object-contain" />
               ) : (
-                <span className="flex h-10 w-14 items-center justify-center rounded border border-dashed border-ink/30 text-[10px] text-ink/40">LOGO</span>
+                <span className="flex h-10 w-14 items-center justify-center rounded border border-dashed border-ink/30 text-[10px] text-ink/60">LOGO</span>
               )}
               <div>
                 <p className="font-semibold">{sponsor.name}</p>

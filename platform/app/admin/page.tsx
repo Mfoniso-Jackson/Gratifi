@@ -69,7 +69,7 @@ export default async function AdminPage() {
               </p>
               <p className="mt-1 leading-7">“{event.message}”</p>
             </div>
-            <p className="hidden shrink-0 text-sm text-ink/40 sm:block">{new Date(event.created_at).toLocaleDateString("en-GB")}</p>
+            <p className="hidden shrink-0 text-sm text-ink/60 sm:block">{new Date(event.created_at).toLocaleDateString("en-GB")}</p>
           </div>
         ))}
         {recentMessages.length === 0 && (

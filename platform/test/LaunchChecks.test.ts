@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript module shared with the command-line script
-import { databaseChecks, LEGAL_KEYS, settingsChecks, summarise, webhookCheck } from "../scripts/launch-checks.mjs";
+import { databaseChecks, LEGAL_KEYS, missedTipsCheck, settingsChecks, summarise, webhookCheck } from "../scripts/launch-checks.mjs";
 
 const READY: Record<string, string> = {
   NEXT_PUBLIC_APP_URL: "https://gratifi.example",
@@ -70,5 +70,42 @@ describe("launch check", () => {
   it("only reports ready when nothing failed", () => {
     expect(summarise([{ name: "a", status: "pass" }, { name: "b", status: "warn", detail: "x" }]).ok).toBe(true);
     expect(summarise([{ name: "a", status: "fail", detail: "x" }]).ok).toBe(false);
+  });
+});
+
+describe("missedTipsCheck", () => {
+  const now = Date.UTC(2027, 1, 10) ;
+  const old = now / 1000 - 3600;
+  const tip = (id: string, extra: Record<string, unknown> = {}) => ({
+    mode: "payment",
+    payment_status: "paid",
+    metadata: { workerId: "w1" },
+    payment_intent: id,
+    created: old,
+    ...extra
+  });
+
+  it("passes when every paid tip was recorded", () => {
+    expect(missedTipsCheck([tip("pi_1"), tip("pi_2")], ["pi_1", "pi_2"], now).status).toBe("pass");
+  });
+
+  it("fails when Stripe has a paid tip GratiFi never saved", () => {
+    const check = missedTipsCheck([tip("pi_1"), tip("pi_2")], ["pi_1"], now);
+    expect(check.status).toBe("fail");
+    expect(check.detail).toContain("pi_2");
+  });
+
+  it("ignores unpaid sessions, billing sessions and tips from the last few minutes", () => {
+    const sessions = [
+      tip("pi_unpaid", { payment_status: "unpaid" }),
+      tip("pi_sub", { mode: "subscription" }),
+      tip("pi_venue", { metadata: {} }),
+      tip("pi_new", { created: now / 1000 - 60 })
+    ];
+    expect(missedTipsCheck(sessions, [], now).status).toBe("warn");
+  });
+
+  it("reads an expanded payment intent", () => {
+    expect(missedTipsCheck([tip("x", { payment_intent: { id: "pi_9" } })], ["pi_9"], now).status).toBe("pass");
   });
 });

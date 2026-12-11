@@ -7,7 +7,7 @@ export default function DemoPage() {
   return (
     <PublicShell>
       <section className="mx-auto max-w-5xl px-5 py-10">
-        <p className="text-sm font-semibold text-coral">Demo flow</p>
+        <p className="text-sm font-semibold text-coral-deep">Demo flow</p>
         <h1 className="mt-2 text-4xl font-bold">How a GratiFi recognition works</h1>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {[
@@ -39,7 +39,7 @@ export default function DemoPage() {
 function DemoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-[#eef4f1] p-3">
-      <dt className="text-ink/50">{label}</dt>
+      <dt className="text-ink/60">{label}</dt>
       <dd className="mt-1 font-semibold">{value}</dd>
     </div>
   );

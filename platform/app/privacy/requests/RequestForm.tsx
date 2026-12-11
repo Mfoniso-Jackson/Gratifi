@@ -57,7 +57,7 @@ export function RequestForm() {
           <Error text={state.errors.email} />
         </label>
         <label htmlFor="name" className="grid min-w-0 gap-1.5 text-sm font-medium">
-          Your name <span className="font-normal text-ink/50">(optional)</span>
+          Your name <span className="font-normal text-ink/60">(optional)</span>
           <input id="name" name="name" autoComplete="name" className={input} />
         </label>
       </div>
@@ -83,14 +83,14 @@ export function RequestForm() {
             <label htmlFor="cardLast4" className="grid min-w-0 gap-1.5 text-sm">
               Last 4 digits of the card you paid with
               <input id="cardLast4" name="cardLast4" inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" required className={input} />
-              <span className="text-ink/50">On your bank statement or receipt. Never send your full card number.</span>
+              <span className="text-ink/60">On your bank statement or receipt. Never send your full card number.</span>
               <Error text={state.errors.cardLast4} />
             </label>
           </div>
         </fieldset>
       )}
       <label htmlFor="details" className="grid gap-1.5 text-sm font-medium">
-        Anything else we should know <span className="font-normal text-ink/50">(say what to correct, if that&apos;s your request)</span>
+        Anything else we should know <span className="font-normal text-ink/60">(say what to correct, if that&apos;s your request)</span>
         <textarea id="details" name="details" rows={3} maxLength={2000} className={input} />
         <Error text={state.errors.details} />
       </label>

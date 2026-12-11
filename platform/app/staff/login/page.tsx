@@ -13,7 +13,7 @@ export default function StaffLoginPage() {
           <h1 className="text-2xl font-bold">Staff sign in</h1>
           <p className="mt-1 text-sm text-ink/60">See the tips and thank-you notes customers have left you.</p>
           <LoginForm redirectTo="/staff" />
-          <p className="mt-4 text-xs text-ink/50">No account? Ask your manager to invite you from the GratiFi dashboard.</p>
+          <p className="mt-4 text-xs text-ink/60">No account? Ask your manager to invite you from the GratiFi dashboard.</p>
         </div>
       </div>
     </main>

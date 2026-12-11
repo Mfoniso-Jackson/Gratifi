@@ -53,6 +53,11 @@ export default function PrivacyPage() {
           <li>Your email address, if you&apos;re invited to sign in and see your own tips.</li>
           <li>The tips and notes you receive, and any dream you share (its title, story and progress).</li>
           <li>How many times your QR code or NFC badge was scanned or tapped. This doesn&apos;t identify the customer.</li>
+          <li>
+            The days you open your own tips page (one record per day, not each visit). We use this only to see whether staff find
+            their notes useful, as a total across each venue. It is never used to judge your work.
+          </li>
+          <li>If a manager hides a note left for you (for example because it was unkind), the time it was hidden. The note&apos;s text is removed.</li>
         </ul>
         <h3>If you run a venue, or sponsor dreams</h3>
         <ul>
@@ -74,8 +79,10 @@ export default function PrivacyPage() {
           <li><strong>To show a dream on the public Dream Wall</strong>: only when the staff member chooses to (consent).</li>
           <li><strong>To bill venues and sponsors</strong>: contract.</li>
           <li><strong>To count scans, taps and tips</strong> so venues can see what works: legitimate interests. These are totals only.</li>
+          <li><strong>To see whether staff read their notes</strong>, from the days staff open their tips page: legitimate interests. We report this as a share of staff at a venue, not person by person, and never use it to assess anyone&apos;s work.</li>
+          <li><strong>To let managers hide unkind notes</strong>, protecting staff: legitimate interests.</li>
         </ul>
-        <ForReview>Check each legal basis, and whether a legitimate interests assessment is needed for showing notes to managers and for scan counts.</ForReview>
+        <ForReview>Check each legal basis, and whether a legitimate interests assessment is needed for showing notes to managers, for scan counts, and for recording the days staff open their tips page.</ForReview>
       </section>
 
       <section id="blockchain">
@@ -124,6 +131,7 @@ export default function PrivacyPage() {
           <li>Notes: for as long as the tip is kept, unless you ask us to delete them sooner.</li>
           <li>Staff profiles: until the staff member is removed, then [period].</li>
           <li>IP addresses for rate limiting: up to one hour.</li>
+          <li>The days staff opened their tips page: [period], then deleted.</li>
           <li>Data requests and our replies: [2 years], to show we handled them.</li>
           <li>Blockchain fingerprints: permanently, as explained above.</li>
         </ul>

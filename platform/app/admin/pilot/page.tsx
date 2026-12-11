@@ -60,10 +60,10 @@ export default async function PilotDashboardPage() {
             <div key={line.key} className="rounded-md border border-ink/10 p-4">
               <p className="text-sm text-ink/60">{line.label}</p>
               <p className="mt-1 text-2xl font-bold">{line.value === null ? "—" : percent(line.value)}</p>
-              <p className={`text-sm font-medium ${line.met === null ? "text-ink/50" : line.met ? "text-[#1f5c34]" : "text-[#b33a26]"}`}>
+              <p className={`text-sm font-medium ${line.met === null ? "text-ink/60" : line.met ? "text-[#1f5c34]" : "text-[#b33a26]"}`}>
                 Target {line.key === "ownersWouldPay" ? "2 of 3" : `over ${percent(line.target)}`} · {line.met === null ? "not enough data" : line.met ? "on track" : "below target"}
               </p>
-              <p className="mt-1 text-xs text-ink/50">{line.detail}</p>
+              <p className="mt-1 text-xs text-ink/60">{line.detail}</p>
             </div>
           ))}
         </div>
@@ -95,8 +95,8 @@ export default async function PilotDashboardPage() {
             {metrics.map((item) => (
               <tr key={item.venue.id} className="border-t border-ink/10">
                 <td className="p-3">
-                  <Link className="font-semibold hover:text-coral" href={`/admin/pilot/${item.venue.id}`}>{item.venue.name}</Link>
-                  <p className="text-xs text-ink/50">{item.venue.contact_name ?? "No contact"}</p>
+                  <Link className="font-semibold hover:text-coral-deep" href={`/admin/pilot/${item.venue.id}`}>{item.venue.name}</Link>
+                  <p className="text-xs text-ink/60">{item.venue.contact_name ?? "No contact"}</p>
                 </td>
                 <td className="p-3">{item.venue.venue_type ?? "other"}</td>
                 <td className="p-3">{item.venue.pilot_status ?? "prospect"}</td>

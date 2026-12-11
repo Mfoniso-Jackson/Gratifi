@@ -76,7 +76,7 @@ export default async function SuccessPage({
             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1f5c34" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="mt-6 text-sm font-semibold text-coral">{recording ? "Payment received" : "Recognition complete"}</p>
+        <p className="mt-6 text-sm font-semibold text-coral-deep">{recording ? "Payment received" : "Recognition complete"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           {recording ? recordingText : "Thank you — your recognition has been permanently recorded."}
         </h1>
@@ -88,7 +88,7 @@ export default async function SuccessPage({
             </p>
             <p className="text-sm text-ink/60">{event.venues?.name}</p>
             {event.message && <p className="mt-3 rounded-xl bg-paper p-3 leading-7 text-ink/80">“{event.message}”</p>}
-            <p className="mt-4 text-xs text-ink/50">Proof reference</p>
+            <p className="mt-4 text-xs text-ink/60">Proof reference</p>
             <p className="break-all font-mono text-xs text-ink/70">{event.recognition_hash ?? "Being recorded. Refresh in a moment to see it."}</p>
           </div>
         )}

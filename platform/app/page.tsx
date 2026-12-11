@@ -50,7 +50,7 @@ export default function Home() {
 
       <section className="border-y border-ink/10 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-16">
-          <p className="text-sm font-semibold uppercase tracking-wider text-coral">How it works</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-coral-deep">How it works</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight">Thirty seconds from scan to thank-you</h2>
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map(([title, copy], i) => (
@@ -65,7 +65,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16">
-        <p className="text-sm font-semibold uppercase tracking-wider text-coral">Why venues use GratiFi</p>
+        <p className="text-sm font-semibold uppercase tracking-wider text-coral-deep">Why venues use GratiFi</p>
         <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight">Recognition your team can actually see</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {benefits.map(([title, copy]) => (
@@ -97,7 +97,7 @@ function PhonePreview() {
     <div className="mx-auto w-full max-w-[320px]" aria-hidden="true">
       <div className="rounded-[2.5rem] bg-ink p-3 shadow-2xl shadow-ink/20">
         <div className="rounded-[2rem] bg-paper px-5 pb-6 pt-8">
-          <p className="text-xs text-ink/50">Juniper &amp; Oak Café</p>
+          <p className="text-xs text-ink/60">Juniper &amp; Oak Café</p>
           <div className="mt-3 flex items-center gap-3">
             <Avatar name="Maya" />
             <div>
@@ -119,7 +119,7 @@ function PhonePreview() {
             ))}
           </div>
           <div className="mt-4 rounded-full bg-coral py-3 text-center text-sm font-semibold text-ink">Send £5 thank-you</div>
-          <p className="mt-3 text-center text-[11px] text-ink/40">Secured by Stripe · No account needed</p>
+          <p className="mt-3 text-center text-[11px] text-ink/60">Secured by Stripe · No account needed</p>
         </div>
       </div>
     </div>

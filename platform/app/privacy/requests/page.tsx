@@ -7,7 +7,7 @@ export default function DataRequestsPage() {
     <PublicShell>
       <section className="mx-auto grid max-w-5xl gap-10 px-5 pb-16 pt-6 md:grid-cols-[1fr_1.4fr] md:pt-10">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-coral">Your data</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-coral-deep">Your data</p>
           <h1 className="mt-2 text-4xl font-bold leading-tight tracking-tight">Ask for your data, or ask us to delete it</h1>
           <p className="mt-4 leading-7 text-ink/70">
             You can ask what GratiFi holds about you, ask us to correct it, or ask us to delete it. We reply within one month. Our{" "}

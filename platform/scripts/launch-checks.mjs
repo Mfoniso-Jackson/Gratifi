@@ -35,6 +35,9 @@ export const MIGRATION_PROBES = [
   { migration: "018_pilot_scorecard", table: "recognition_events", columns: "note_hidden_at" }
 ];
 
+/** Migrations that only change who can read what. They can't be seen from columns, so they're listed for the person to confirm. */
+export const POLICY_ONLY_MIGRATIONS = ["019_staff_views_admin_only"];
+
 const pass = (name, detail = "") => ({ name, status: "pass", detail });
 const warn = (name, detail) => ({ name, status: "warn", detail });
 const fail = (name, detail) => ({ name, status: "fail", detail });
@@ -117,6 +120,28 @@ export function webhookCheck(endpoints, appUrl) {
   const events = endpoint.enabled_events ?? [];
   const missing = events.includes("*") ? [] : needed.filter((e) => !events.includes(e));
   return missing.length ? warn("Stripe webhook", `Registered, but not listening for ${missing.join(", ")}.`) : pass("Stripe webhook", target);
+}
+
+/**
+ * Paid tips Stripe knows about that never reached GratiFi: the sign of a broken webhook.
+ * `sessions` are recent paid tip checkouts from Stripe; `recordedIntentIds` are the payments GratiFi saved.
+ * Sessions from the last few minutes are skipped, because the webhook can land a moment after payment.
+ */
+export function missedTipsCheck(sessions, recordedIntentIds, now = Date.now()) {
+  const recorded = new Set(recordedIntentIds);
+  const settled = sessions.filter(
+    (s) => s.mode === "payment" && s.payment_status === "paid" && s.metadata?.workerId && now / 1000 - s.created > 10 * 60
+  );
+  const intentOf = (s) => (typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id);
+  const missing = settled.filter((s) => !recorded.has(intentOf(s)));
+  if (settled.length === 0) return warn("Tips reaching GratiFi", "No paid tips in the last 7 days to check. Make a test tip, then run this again.");
+  if (missing.length) {
+    return fail(
+      "Tips reaching GratiFi",
+      `${missing.length} of ${settled.length} paid tips in the last 7 days aren't in GratiFi (for example ${intentOf(missing[0])}). Check the webhook in Stripe: Developers, Webhooks, recent deliveries.`
+    );
+  }
+  return pass("Tips reaching GratiFi", `All ${settled.length} paid tips in the last 7 days were recorded`);
 }
 
 export function summarise(checks) {

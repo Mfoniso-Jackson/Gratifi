@@ -130,11 +130,27 @@ Use this checklist after the repo is deployed and before taking live payments.
 - Set each pilot venue's start date so the scorecard on `/admin/pilot` counts from it.
 - Check a manager can press **Hide note** on the Tips page, and the note disappears from the staff view.
 
+## Staff visit privacy (migration 019)
+
+- Apply `supabase/migrations/019_staff_views_admin_only.sql`. Venue owners can no longer read the days
+  each staff member opened their tips page. Only GratiFi admins can, and the pilot page shows a
+  venue-wide share. This matches the privacy notice, which says the record is never used to judge
+  anyone's work.
+- The privacy notice now lists the staff visit record and hidden notes. Add both to the lawyer's review,
+  with a retention period for the visit record.
+
 ## Automatic checks
 
 - Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and
   without `--test` before the first real tip. It checks settings, every database change from 014 on,
   that public reads are closed (016), and the Stripe webhook. It changes nothing.
+- It also compares the last 7 days of paid tips in Stripe with the tips GratiFi recorded. If any are
+  missing, the webhook isn't delivering: check Stripe, Developers, Webhooks, recent deliveries. Make a
+  test tip before the first run, or it can only warn that there's nothing to compare.
+- Migration 019 only changes who can read what, so the check can't see it. Confirm it by hand.
+- Run it again daily in the first week of each venue going live.
+- The browser tests now check the venue, tip, thank-you and privacy pages for accessibility problems
+  (faint text, missing labels). Fix any failure before release rather than turning the check off.
 - Database changes can be applied from GitHub with the **Database changes** action (see
   `docs/supabase.md`). Preview first.
 

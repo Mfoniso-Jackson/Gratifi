@@ -41,7 +41,7 @@ export function PublicShell({ children, minimal = false }: { children: React.Rea
         )}
       </header>
       <div className="flex-1">{children}</div>
-      <footer className="mx-auto w-full max-w-6xl px-5 py-8 text-sm text-ink/50">
+      <footer className="mx-auto w-full max-w-6xl px-5 py-8 text-sm text-ink/60">
         <div className="flex flex-col justify-between gap-2 border-t border-ink/10 pt-6 sm:flex-row">
           <span>
             © {new Date().getFullYear()} GratiFi ·{" "}

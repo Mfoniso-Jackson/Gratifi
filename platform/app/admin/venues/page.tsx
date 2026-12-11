@@ -77,9 +77,9 @@ export default async function VenuesPage() {
                 {venue.billing_exempt ? <StatusPill tone="good">Comped</StatusPill> : STATE_PILL[access.state](access.daysLeft)}
               </div>
               <dl className="grid grid-cols-3 gap-2 text-sm tabular-nums">
-                <div><dt className="text-ink/50">Staff</dt><dd className="font-semibold">{staff}</dd></div>
-                <div><dt className="text-ink/50">Tips this month</dt><dd className="font-semibold">{tipsThisMonth}</dd></div>
-                <div><dt className="text-ink/50">Amount</dt><dd className="font-semibold">£{(totalThisMonth / 100).toFixed(2)}</dd></div>
+                <div><dt className="text-ink/60">Staff</dt><dd className="font-semibold">{staff}</dd></div>
+                <div><dt className="text-ink/60">Tips this month</dt><dd className="font-semibold">{tipsThisMonth}</dd></div>
+                <div><dt className="text-ink/60">Amount</dt><dd className="font-semibold">£{(totalThisMonth / 100).toFixed(2)}</dd></div>
               </dl>
             </Link>
           ))}

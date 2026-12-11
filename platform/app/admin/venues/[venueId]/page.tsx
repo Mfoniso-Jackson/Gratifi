@@ -204,7 +204,7 @@ function PayoutsSection({ venue, notice }: { venue: any; notice?: string }) {
           </form>
         )}
       </div>
-      <p className="mt-3 text-xs text-ink/50">
+      <p className="mt-3 text-xs text-ink/60">
         The card fee comes out of each payment unless the customer chose to cover it. Under the tipping law it can&apos;t be taken from
         staff, so pay your team the full tip.
       </p>

@@ -134,7 +134,7 @@ export default async function TipsPage({ searchParams }: { searchParams: Promise
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-ink/50">Showing up to 200 tips. Refunded and disputed tips stay listed but don&apos;t count in totals.</p>
+      <p className="mt-3 text-xs text-ink/60">Showing up to 200 tips. Refunded and disputed tips stay listed but don&apos;t count in totals.</p>
     </AdminShell>
   );
 }

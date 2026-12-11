@@ -43,7 +43,7 @@ export function DreamTipForm({
 
       <label className="grid gap-2">
         <span className="text-sm font-medium">
-          Add a note <span className="font-normal text-ink/50">(optional)</span>
+          Add a note <span className="font-normal text-ink/60">(optional)</span>
         </span>
         <textarea
           name="message"
@@ -126,7 +126,7 @@ export function DreamTipForm({
               ? `Continue to payment · ${pounds(amount + fee)}`
               : "Continue to payment"}
       </button>
-      <p className="-mt-2 text-center text-sm text-ink/50">Secure checkout with Stripe · No account needed</p>
+      <p className="-mt-2 text-center text-sm text-ink/60">Secure checkout with Stripe · No account needed</p>
     </form>
   );
 }

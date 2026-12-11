@@ -33,7 +33,7 @@ function WallCard({ item }: { item: WallItem }) {
           {done ? <span className="font-semibold text-[#1f5c34]">Dream complete</span> : <><span className="font-semibold text-ink">{pounds(dream.funded_pence)}</span> of {pounds(dream.target_pence)} · {percent}%</>}
         </p>
         {dream.sponsor_name && (
-          <p className="mt-1 text-xs text-ink/50">
+          <p className="mt-1 text-xs text-ink/60">
             <span className="rounded-full bg-paper px-1.5 py-0.5 ring-1 ring-ink/10">Sponsored</span> Backed by {dream.sponsor_name}
           </p>
         )}
@@ -64,7 +64,7 @@ export default async function DreamWallPage({ searchParams }: { searchParams: Pr
   return (
     <PublicShell>
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-6">
-        <p className="text-sm font-semibold uppercase tracking-wider text-coral">Dream Wall</p>
+        <p className="text-sm font-semibold uppercase tracking-wider text-coral-deep">Dream Wall</p>
         <h1 className="mt-2 max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">The people who serve you have dreams too</h1>
         <p className="mt-4 max-w-xl text-lg leading-8 text-ink/70">
           Baristas, barbers and bar staff saving for something that matters. A thank-you can move them closer.

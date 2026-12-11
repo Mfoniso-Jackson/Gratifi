@@ -34,7 +34,7 @@ export default async function VenuePage({
   return (
     <PublicShell minimal>
       <section className="mx-auto max-w-2xl px-5 pb-12 pt-4">
-        <p className="text-sm font-medium text-coral">Say thanks</p>
+        <p className="text-sm font-medium text-coral-deep">Say thanks</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{venue.data.name}</h1>
         {venue.data.address && <p className="mt-1 text-ink/60">{venue.data.address}</p>}
         <p className="mt-6 text-lg text-ink/80">Who made your visit better?</p>
@@ -51,7 +51,7 @@ export default async function VenuePage({
                 <p className="text-lg font-semibold">{worker.display_name}</p>
                 <p className="text-sm text-ink/60">{worker.role}</p>
               </div>
-              <span className="text-2xl text-ink/30 transition group-hover:translate-x-1 group-hover:text-ink">›</span>
+              <span className="text-2xl text-ink/60 transition group-hover:translate-x-1 group-hover:text-ink">›</span>
             </Link>
           ))}
           {team.length === 0 && (
@@ -65,7 +65,7 @@ export default async function VenuePage({
             <Link href={`/dreams?venue=${venue.data.slug}`} className="font-medium underline underline-offset-4">See what this team is saving for</Link>
           </p>
         )}
-        <p className="mt-8 text-center text-sm text-ink/50">No app or account needed · Payments secured by Stripe</p>
+        <p className="mt-8 text-center text-sm text-ink/60">No app or account needed · Payments secured by Stripe</p>
       </section>
     </PublicShell>
   );

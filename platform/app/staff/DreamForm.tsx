@@ -27,7 +27,7 @@ export function DreamForm({ workerId }: { workerId: string }) {
         </label>
       </div>
       <label htmlFor="dream-story" className="grid gap-1.5 text-sm font-medium">
-        In your own words <span className="font-normal text-ink/50">(optional, customers will see this)</span>
+        In your own words <span className="font-normal text-ink/60">(optional, customers will see this)</span>
         <textarea id="dream-story" name="story" maxLength={280} rows={2} className={input} />
         {state.errors.story && <span className="font-normal text-[#b33a26]">{state.errors.story}</span>}
       </label>

@@ -17,7 +17,7 @@ export default async function StaffScriptPage({ params }: { params: Promise<{ ve
         <h1 className="text-3xl font-bold">{venue.name} staff script</h1>
       </div>
       <section className="mt-6 rounded-md border border-ink/10 bg-white p-8 print:border-0">
-        <p className="text-sm uppercase tracking-wide text-ink/50">Suggested line</p>
+        <p className="text-sm uppercase tracking-wide text-ink/60">Suggested line</p>
         <p className="mt-4 text-3xl font-semibold leading-snug">
           “If you enjoyed the service, there’s a thank-you QR on the counter.”
         </p>
