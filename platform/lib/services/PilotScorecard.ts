@@ -17,6 +17,8 @@ export interface ScorecardInput {
   scans: Array<{ venue_id: string; created_at: string }>;
   tips: Array<{ venue_id: string; created_at: string; message?: string | null; stripe_status?: string | null }>;
   views: Array<{ worker_id: string; viewed_on: string }>;
+  /** Notes sent without a tip (migration 020). Reported alongside the tip targets, not counted in them. */
+  notes?: Array<{ venue_id: string; created_at: string }>;
   now?: Date;
 }
 
@@ -54,6 +56,8 @@ export function pilotScorecard(input: ScorecardInput): ScorecardLine[] {
   const scans = input.scans.filter(inPilot);
   const tips = input.tips.filter(inPilot).filter((t) => !REVERSED_STRIPE_STATUSES.includes(String(t.stripe_status)));
   const withNote = tips.filter((t) => String(t.message ?? "").trim().length > 0);
+  const notesOnly = (input.notes ?? []).filter(inPilot);
+  const plusNotes = notesOnly.length ? `, plus ${notesOnly.length} note${notesOnly.length === 1 ? "" : "s"} without a tip` : "";
 
   const staff = input.workers.filter((w) => ids.has(w.venue_id) && w.status !== "inactive");
   const staffIds = new Set(staff.map((w) => w.id));
@@ -79,7 +83,7 @@ export function pilotScorecard(input: ScorecardInput): ScorecardLine[] {
   });
 
   return [
-    line("scanToTip", "Scans that become tips", scans.length ? Math.min(1, tips.length / scans.length) : null, `${tips.length} tips from ${scans.length} scans and taps`),
+    line("scanToTip", "Scans that become tips", scans.length ? Math.min(1, tips.length / scans.length) : null, `${tips.length} tips from ${scans.length} scans and taps${plusNotes}`),
     line("withNote", "Tips with a note", tips.length ? withNote.length / tips.length : null, `${withNote.length} of ${tips.length} tips`),
     line(
       "staffReadingWeekly",

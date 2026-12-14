@@ -9,6 +9,7 @@ import { DreamCard } from "@/components/DreamCard";
 import { DreamForm } from "./DreamForm";
 import { withdrawMyDream } from "./actions";
 import { recordTipView } from "@/lib/services/StaffService";
+import { mergeThanks } from "@/lib/services/NoteService";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,8 @@ export default async function StaffPage() {
   const events = (((await db.from("recognition_events").select("*").in("worker_id", ids)).data ?? []) as any[]).sort((a, b) =>
     a.created_at < b.created_at ? 1 : -1
   );
+  const notes = ((await db.from("thank_you_notes").select("*").in("worker_id", ids)).data ?? []) as any[];
+  const thanks = mergeThanks(events, notes);
   const summary = staffSummary(events);
   const me = workers.at(0);
   const venueNames = workers.map((w) => w.venues?.name).filter(Boolean).join(" and ");
@@ -59,7 +62,7 @@ export default async function StaffPage() {
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           <Stat label="This month" value={pounds(summary.thisMonthPence)} />
           <Stat label="All time" value={pounds(summary.allTimePence)} />
-          <Stat label="Thank-yous" value={String(summary.thankYous)} />
+          <Stat label="Thank-yous" value={String(summary.thankYous + notes.length)} />
         </div>
 
         {sponsorsEnabled() && (
@@ -98,18 +101,18 @@ export default async function StaffPage() {
 
         <h2 className="mt-10 text-xl font-semibold">What customers said</h2>
         <div className="mt-3 grid gap-3">
-          {events.length === 0 && (
+          {thanks.length === 0 && (
             <p className="rounded-xl border border-dashed border-ink/20 p-6 text-center text-ink/60">
               No thank-yous yet. They&apos;ll appear here as soon as a customer scans your QR card.
             </p>
           )}
-          {events.map((event) => (
+          {thanks.map((event: any) => (
             <div key={event.id} className="rounded-xl border border-ink/10 bg-white p-4">
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="font-semibold tabular-nums">{pounds(event.amount_pence)}</span>
+                <span className="font-semibold tabular-nums">{event.kind === "note" ? "Note" : pounds(event.amount_pence)}</span>
                 <span className="text-ink/60">
                   {day(event.created_at)}
-                  {!isCounted(event) && <span className="ml-2 rounded-full bg-paper px-2 py-0.5 ring-1 ring-ink/10">{String(event.stripe_status).replaceAll("_", " ")}</span>}
+                  {event.kind === "tip" && !isCounted(event) && <span className="ml-2 rounded-full bg-paper px-2 py-0.5 ring-1 ring-ink/10">{String(event.stripe_status).replaceAll("_", " ")}</span>}
                 </span>
               </div>
               <p className="mt-1 leading-7 text-ink/80">{event.message ? `“${event.message}”` : <span className="text-ink/60">No note</span>}</p>

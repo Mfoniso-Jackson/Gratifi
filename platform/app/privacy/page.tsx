@@ -47,17 +47,30 @@ export default function PrivacyPage() {
           <li>Your IP address, used for up to an hour to stop people flooding the payment page.</li>
         </ul>
         <p className="mt-2">You don&apos;t need an account, and we don&apos;t ask for your name.</p>
+        <h3>If you send a note without a tip</h3>
+        <ul>
+          <li>Your note, the time, the venue and the staff member you thanked.</li>
+          <li>Your IP address, used for up to an hour to stop people flooding the page.</li>
+        </ul>
+        <p className="mt-2">
+          Nothing else. Because no payment is made, the note isn&apos;t linked to you, so we can&apos;t find it from your details
+          later. Please don&apos;t include your own name or contact details in it. Notes without a tip don&apos;t go into the permanent
+          record.
+        </p>
         <h3>If you receive tips</h3>
         <ul>
           <li>Your display name, role, venue and a photo if your manager adds one.</li>
           <li>Your email address, if you&apos;re invited to sign in and see your own tips.</li>
-          <li>The tips and notes you receive, and any dream you share (its title, story and progress).</li>
+          <li>The tips and notes you receive (including notes sent without a tip), and any dream you share (its title, story and progress).</li>
           <li>How many times your QR code or NFC badge was scanned or tapped. This doesn&apos;t identify the customer.</li>
           <li>
             The days you open your own tips page (one record per day, not each visit). We use this only to see whether staff find
             their notes useful, as a total across each venue. It is never used to judge your work.
           </li>
-          <li>If a manager hides a note left for you (for example because it was unkind), the time it was hidden. The note&apos;s text is removed.</li>
+          <li>
+            If a manager hides a note left with a tip (for example because it was unkind), the time it was hidden. The note&apos;s text
+            is removed. A note sent without a tip is deleted completely.
+          </li>
         </ul>
         <h3>If you run a venue, or sponsor dreams</h3>
         <ul>
@@ -129,6 +142,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Tip amounts and payment references: 6 years, for tax records.</li>
           <li>Notes: for as long as the tip is kept, unless you ask us to delete them sooner.</li>
+          <li>Notes sent without a tip: until the staff member&apos;s profile is removed, or sooner if they or their venue ask.</li>
           <li>Staff profiles: until the staff member is removed, then [period].</li>
           <li>IP addresses for rate limiting: up to one hour.</li>
           <li>The days staff opened their tips page: [period], then deleted.</li>

@@ -24,7 +24,7 @@ for (const [name, path] of [
 test("thank-you page has no serious accessibility problems", async ({ page }) => {
   await page.goto("/tip/de30b002-0000-4000-8000-000000000001");
   await page.locator("label", { hasText: "£5" }).first().click();
-  await page.getByLabel(/Add a note/).fill("Thank you");
+  await page.getByLabel(/Your note/).fill("Thank you");
   await page.getByRole("button", { name: /Send|Continue/ }).click();
   await expect(page).toHaveURL(/\/success\?event=/);
   expect(await seriousProblems(page)).toEqual([]);

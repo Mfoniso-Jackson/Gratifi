@@ -31,6 +31,18 @@ async function hideNote(formData: FormData) {
   revalidatePath("/staff");
 }
 
+/** Removes a rude or hurtful note sent without a tip. No payment is attached, so it's simply deleted. */
+async function removeNote(formData: FormData) {
+  "use server";
+  const context = await requireAdmin();
+  const db = createServiceClient();
+  const note = (await db.from("thank_you_notes").select("id, venue_id").eq("id", String(formData.get("noteId"))).maybeSingle()).data;
+  if (!note || !canAccessVenue(context, note.venue_id)) throw new Error("Note not found.");
+  await db.from("thank_you_notes").delete().eq("id", note.id);
+  revalidatePath("/admin/events");
+  revalidatePath("/staff");
+}
+
 const FILTERS = [
   ["all", "All"],
   ["reversed", "Refunded or disputed"],
@@ -51,6 +63,8 @@ export default async function TipsPage({ searchParams }: { searchParams: Promise
   const shown = inVenue
     .filter((e) => (show === "reversed" ? REVERSED_STRIPE_STATUSES.includes(e.stripe_status) : show === "unrecorded" ? e.anchor_status !== "confirmed" : true))
     .slice(0, 200);
+  const allNotes = ((await scopeToVenues(db.from("thank_you_notes").select("*, venues(name), workers(display_name)"), context).order("created_at", { ascending: false })).data ?? []) as any[];
+  const notes = (params.venueId ? allNotes.filter((n) => n.venue_id === params.venueId) : allNotes).slice(0, 200);
   const counted = inVenue.filter((e) => !REVERSED_STRIPE_STATUSES.includes(e.stripe_status));
   const exportUrl = "/api/admin/export";
 
@@ -135,6 +149,37 @@ export default async function TipsPage({ searchParams }: { searchParams: Promise
         </table>
       </div>
       <p className="mt-3 text-xs text-ink/60">Showing up to 200 tips. Refunded and disputed tips stay listed but don&apos;t count in totals.</p>
+
+      <h2 id="notes" className="mt-10 text-xl font-semibold">Notes without a tip</h2>
+      <p className="mt-1 text-sm text-ink/60">Thank-yous sent in words alone. No money is involved, so they don&apos;t appear in payroll.</p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-ink/10 bg-white">
+        <table className="w-full min-w-[640px] text-left text-sm" aria-labelledby="notes">
+          <thead className="bg-[#eef4f1]">
+            <tr>{["Date", "Staff", "Venue", "Note"].map((h) => <th key={h} className="p-3 font-semibold">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {notes.length === 0 && (
+              <tr><td colSpan={4} className="p-8 text-center text-ink/60">No notes without a tip yet.</td></tr>
+            )}
+            {notes.map((note) => (
+              <tr key={note.id} className="border-t border-ink/10 align-top">
+                <td className="whitespace-nowrap p-3 text-ink/70">{day(note.created_at)}</td>
+                <td className="p-3 font-medium">{note.workers?.display_name}</td>
+                <td className="p-3">{note.venues?.name}</td>
+                <td className="p-3 text-ink/70">
+                  <span>{note.message}</span>
+                  <form action={removeNote} className="mt-1">
+                    <input type="hidden" name="noteId" value={note.id} />
+                    <button className="text-xs text-[#b33a26] underline" aria-label={`Remove note to ${note.workers?.display_name ?? "staff"}`}>
+                      Remove note
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </AdminShell>
   );
 }

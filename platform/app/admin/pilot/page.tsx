@@ -11,18 +11,20 @@ export default async function PilotDashboardPage() {
   await requireGlobalAdmin();
   const db = createServiceClient();
   const metrics = await new PilotService(db).listPilotVenues();
-  const [workers, scans, tips, views] = await Promise.all([
+  const [workers, scans, tips, views, notes] = await Promise.all([
     db.from("workers").select("id, venue_id, status"),
     db.from("qr_scans").select("venue_id, created_at"),
     db.from("recognition_events").select("venue_id, created_at, message, stripe_status"),
-    db.from("staff_tip_views").select("worker_id, viewed_on")
+    db.from("staff_tip_views").select("worker_id, viewed_on"),
+    db.from("thank_you_notes").select("venue_id, created_at")
   ]);
   const scorecard = pilotScorecard({
     venues: metrics.map((m) => m.venue),
     workers: workers.data ?? [],
     scans: scans.data ?? [],
     tips: tips.data ?? [],
-    views: views.data ?? []
+    views: views.data ?? [],
+    notes: notes.data ?? []
   });
   const totals = metrics.reduce(
     (acc, item) => ({

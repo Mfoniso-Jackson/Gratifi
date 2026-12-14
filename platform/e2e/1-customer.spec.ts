@@ -14,7 +14,7 @@ test("a customer tips toward a staff member's dream and sees the thank-you page"
   await expect(page.getByRole("heading", { name: "Thank Maya" })).toBeVisible();
   await page.locator("label", { hasText: "£10" }).click();
   await expect(page.getByText(/takes Maya to \d+% of the goal/)).toBeVisible();
-  await page.getByLabel(/Add a note/).fill("Brilliant flat white");
+  await page.getByLabel(/Your note/).fill("Brilliant flat white");
   await page.getByRole("button", { name: "Send £10 to Maya's dream" }).click();
 
   await expect(page).toHaveURL(/\/success\?event=/);
@@ -27,7 +27,8 @@ test("a customer tips toward a staff member's dream and sees the thank-you page"
 test("a customer can add the card fee so the full tip reaches staff", async ({ page }) => {
   await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
   await expect(page.getByRole("heading", { name: "Thank Tom" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue to payment" })).toBeVisible();
+  // A tip is optional: with no amount chosen, the button sends a note.
+  await expect(page.getByRole("button", { name: "Send note to Tom" })).toBeVisible();
   // No amount is pre-selected, and the card-fee option waits until one is chosen.
   await expect(page.locator('input[name="amountPence"]:checked')).toHaveCount(0);
   await expect(page.getByText("for the card fee")).toHaveCount(0);
@@ -40,9 +41,43 @@ test("a customer can add the card fee so the full tip reaches staff", async ({ p
 
 test("the tip page asks for the note before the amount", async ({ page }) => {
   await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
-  const note = await page.getByRole("textbox", { name: /Add a note/ }).boundingBox();
-  const amounts = await page.getByText("Choose an amount").boundingBox();
+  const note = await page.getByRole("textbox", { name: /Your note/ }).boundingBox();
+  const amounts = await page.getByText("Add a tip").boundingBox();
   expect(note!.y).toBeLessThan(amounts!.y);
+});
+
+test("a customer sends a note without a tip, and the manager can remove it", async ({ page }) => {
+  await page.goto("/tip/de30b002-0000-4000-8000-000000000002?src=qr");
+  // An empty note can't be sent on its own.
+  await page.getByRole("button", { name: "Send note to Tom" }).click();
+  await expect(page).toHaveURL(/\/tip\//);
+  await page.getByLabel(/Your note/).fill("Thanks for the lovely chat, Tom");
+  await page.getByRole("button", { name: "Send note to Tom" }).click();
+
+  await expect(page).toHaveURL(/\/success\?note=/);
+  await expect(page.getByRole("heading", { name: "Your note is on its way to Tom" })).toBeVisible();
+  await expect(page.getByText("“Thanks for the lovely chat, Tom”")).toBeVisible();
+  await expect(page.getByText(/£/)).toHaveCount(0);
+
+  await page.goto("/admin/events");
+  const row = page.getByRole("row", { name: /Thanks for the lovely chat, Tom/ });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Remove note to Tom" }).click();
+  await expect(page.getByText("Thanks for the lovely chat, Tom")).toHaveCount(0);
+});
+
+test("staff see notes sent without a tip among their thank-yous", async ({ page }) => {
+  await page.goto("/staff");
+  await expect(page.getByText("“No tip today, but you turned my whole morning around. Thank you!”")).toBeVisible();
+});
+
+test("choosing an amount and then No tip goes back to a free note", async ({ page }) => {
+  await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
+  await page.locator("label", { hasText: "£5" }).first().click();
+  await expect(page.getByRole("button", { name: "Continue to payment" })).toBeVisible();
+  await page.locator("label", { hasText: "No tip" }).click();
+  await expect(page.getByRole("button", { name: "Send note to Tom" })).toBeVisible();
+  await expect(page.getByText("Free to send")).toBeVisible();
 });
 
 test("an unknown venue shows a not-found page", async ({ page }) => {

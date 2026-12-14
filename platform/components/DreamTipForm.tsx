@@ -28,25 +28,37 @@ export function DreamTipForm({
   workerName: string;
   dream: Dream | null;
 }) {
-  // Nothing is pre-selected: the customer chooses an amount themselves (product rule 7).
+  // Nothing is pre-selected and a tip is optional: a note on its own is a full thank-you (product rule 7).
+  // null = not chosen yet, 0 = "Just a note".
   const [amount, setAmount] = useState<number | null>(null);
+  const tipping = amount !== null && amount > 0;
+  const tip = amount ?? 0;
   const [linked, setLinked] = useState(Boolean(dream));
   const [coverFee, setCoverFee] = useState(false);
-  const fee = amount === null ? 0 : coverFeePence(amount);
-  const preview = dream && linked && amount !== null ? dreamContribution(dream, amount) : null;
+  const fee = tipping ? coverFeePence(tip) : 0;
+  const preview = dream && linked && tipping ? dreamContribution(dream, tip) : null;
   const afterPercent = preview && dream ? Math.min(100, Math.round((preview.after / dream.target_pence) * 100)) : 0;
 
   return (
     <form action="/api/v1/recognitions" method="post" className="mt-8 grid gap-6">
       <input type="hidden" name="workerId" value={workerId} />
       <input type="hidden" name="venueId" value={venueId} />
+      {/* Left empty by people; bots that fill every field are turned away. */}
+      <div aria-hidden="true" className="hidden">
+        <label>
+          Website <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
 
       <label className="grid gap-2">
         <span className="text-sm font-medium">
-          Add a note <span className="font-normal text-ink/60">(optional)</span>
+          Your note{" "}
+          {tipping && <span className="font-normal text-ink/60">(optional with a tip)</span>}
         </span>
         <textarea
           name="message"
+          required={!tipping}
+          minLength={tipping ? undefined : 2}
           maxLength={280}
           rows={3}
           placeholder={`What did ${workerName} do that made your day?`}
@@ -55,12 +67,14 @@ export function DreamTipForm({
       </label>
 
       <fieldset>
-        <legend className="text-sm font-medium">Choose an amount</legend>
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {amounts.map((value) => (
+        <legend className="text-sm font-medium">
+          Add a tip <span className="font-normal text-ink/60">(optional)</span>
+        </legend>
+        <div className="mt-2 grid grid-cols-5 gap-2">
+          {[0, ...amounts].map((value) => (
             <label
               key={value}
-              className="cursor-pointer rounded-xl bg-white py-3 text-center text-lg font-semibold ring-1 ring-ink/15 has-[:checked]:bg-ink has-[:checked]:text-white has-[:checked]:ring-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-coral"
+              className="flex cursor-pointer items-center justify-center rounded-xl bg-white px-1 py-3 text-center text-lg font-semibold leading-tight ring-1 ring-ink/15 has-[:checked]:bg-ink has-[:checked]:text-white has-[:checked]:ring-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-coral"
             >
               <input
                 type="radio"
@@ -68,16 +82,15 @@ export function DreamTipForm({
                 value={value}
                 checked={amount === value}
                 onChange={() => setAmount(value)}
-                required
                 className="sr-only"
               />
-              {pounds(value)}
+              {value === 0 ? <span className="text-sm">No tip</span> : pounds(value)}
             </label>
           ))}
         </div>
       </fieldset>
 
-      {dream && (
+      {dream && tipping && (
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink/10 has-[:checked]:ring-2 has-[:checked]:ring-coral">
           <input
             type="checkbox"
@@ -102,7 +115,7 @@ export function DreamTipForm({
       )}
 
       {/* Shown once an amount is chosen. Unticked by default: the customer opts in to paying the fee. */}
-      {amount !== null && (
+      {tipping && (
         <label className="flex cursor-pointer items-center gap-3 text-sm text-ink/80">
           <input
             type="checkbox"
@@ -112,21 +125,23 @@ export function DreamTipForm({
             className="h-5 w-5 accent-[#ff715b]"
           />
           <span>
-            Add {money(fee)} for the card fee so {workerName} gets the full {pounds(amount)}
+            Add {money(fee)} for the card fee so {workerName} gets the full {pounds(tip)}
           </span>
         </label>
       )}
 
       <button className="rounded-full bg-coral px-5 py-4 text-lg font-semibold text-ink transition hover:bg-[#ff8a77]">
-        {amount === null
-          ? "Continue to payment"
+        {!tipping
+          ? `Send note to ${workerName}`
           : preview
-            ? `Send ${pounds(amount)} to ${workerName}'s dream`
+            ? `Send ${pounds(tip)} to ${workerName}'s dream`
             : coverFee
-              ? `Continue to payment · ${pounds(amount + fee)}`
+              ? `Continue to payment · ${pounds(tip + fee)}`
               : "Continue to payment"}
       </button>
-      <p className="-mt-2 text-center text-sm text-ink/60">Secure checkout with Stripe · No account needed</p>
+      <p className="-mt-2 text-center text-sm text-ink/60">
+        {tipping ? "Secure checkout with Stripe · No account needed" : "Free to send · No account needed"}
+      </p>
     </form>
   );
 }

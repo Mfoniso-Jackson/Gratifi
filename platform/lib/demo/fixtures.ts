@@ -371,6 +371,24 @@ export function buildDemoData(): Record<string, Row[]> {
   ];
 
   // Each sample tip's salt, in the server-only table (migration 014).
+  // Notes sent without a tip (migration 020).
+  const noteTexts = [
+    "No tip today, but you turned my whole morning around. Thank you!",
+    "Thanks for remembering my usual. Small thing, big difference.",
+    "You were so kind to my mum. We noticed.",
+    "Great chat while I waited. Made my day."
+  ];
+  const thank_you_notes: Row[] = noteTexts.map((message, i) => {
+    const worker = workers[[0, 1, 0, 2][i]];
+    return {
+      id: demoUuid("de30e07e", i + 1),
+      venue_id: worker.venue_id,
+      worker_id: worker.id,
+      message,
+      created_at: daysAgo([0, 2, 4, 6][i])
+    };
+  });
+
   const recognition_salts: Row[] = recognition_events.map((event, i) => ({ recognition_id: event.id, salt: hex(`demo-salt-${i}`) }));
 
   return {
@@ -389,6 +407,7 @@ export function buildDemoData(): Record<string, Row[]> {
     dream_contributions,
     sponsor_views,
     qr_scans,
-    staff_tip_views
+    staff_tip_views,
+    thank_you_notes
   };
 }

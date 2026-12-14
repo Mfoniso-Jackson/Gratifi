@@ -30,7 +30,9 @@ The top of `/admin/pilot` works out the four targets automatically, from venues 
 `completed`, counting only activity since each venue's pilot start date:
 
 - **Scans that become tips:** paid tips divided by QR scans and NFC taps. Refunded and disputed tips
-  don't count.
+  don't count. Notes sent without a tip (migration 020) are shown beside this figure but don't count
+  toward it, so the target means the same as when it was set. Watch both: lots of free notes and few
+  tips is a different result from few of either.
 - **Tips with a note:** paid tips with a note, divided by all paid tips.
 - **Staff reading their tips each week:** for each full week since the pilot started, the share of
   active staff who opened their tips page at least once, averaged. Each visit is logged once a day per

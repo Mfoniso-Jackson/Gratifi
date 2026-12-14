@@ -21,7 +21,7 @@ the payday wording matches the venue's written tipping policy.
 
 > **Your thank-yous from GratiFi**
 >
-> When a customer scans your badge, they can leave you a note and a tip.
+> When a customer scans your badge, they can leave you a note, with a tip if they choose.
 >
 > - **Notes:** you can read every note left for you at `[app address]/staff`.
 > - **Tips:** go to [venue name] and are paid to you in full with your wages on payday, under the
@@ -49,9 +49,12 @@ Nothing, unless a customer asks. Wearing the badge is enough. If a customer asks
 Notes go straight to staff, so a hurtful one can arrive. If it happens:
 
 1. The staff member tells their manager the date, time and staff name (no need to forward the text).
-2. The manager (or GratiFi) opens Tips in the dashboard and presses **Hide note** on that tip, the
-   same day. The text disappears from the staff view straight away. The tip amount and the permanent
-   record stay, so payroll and the records still match.
+2. The manager (or GratiFi) opens Tips in the dashboard, the same day.
+   - For a note left with a tip, press **Hide note** on that tip. The text disappears from the staff
+     view straight away. The tip amount and the permanent record stay, so payroll and the records
+     still match.
+   - For a note sent without a tip, press **Remove note** under "Notes without a tip". It's deleted
+     completely.
 3. Write it down in the pilot evidence log, with no customer details.
 4. Tell GratiFi if it happens, so we can see how often it does.
 

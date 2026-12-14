@@ -139,11 +139,22 @@ Use this checklist after the repo is deployed and before taking live payments.
 - The privacy notice now lists the staff visit record and hidden notes. Add both to the lawyer's review,
   with a retention period for the visit record.
 
+## Notes without a tip (migration 020)
+
+- Apply `supabase/migrations/020_thank_you_notes.sql`. Customers can now send a note with no tip.
+  These notes skip Stripe, payroll and the permanent record, and nothing about the sender is stored.
+- Send one test note on a live venue's tip page and check it appears on the staff page and under
+  "Notes without a tip" on the Tips page. Remove it there.
+- Free notes are limited to 5 per person every 10 minutes and 30 per staff member an hour. If staff
+  get spam, tell GratiFi; the limits are in `app/api/v1/recognitions/route.ts`.
+- Add the new privacy wording on notes without a tip to the lawyer's review.
+
 ## Automatic checks
 
 - Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and
   without `--test` before the first real tip. It checks settings, every database change from 014 on,
-  that public reads are closed (016), and the Stripe webhook. It changes nothing.
+  that public reads are closed (016), notes without a tip (020), and the Stripe webhook. It changes
+  nothing.
 - It also compares the last 7 days of paid tips in Stripe with the tips GratiFi recorded. If any are
   missing, the webhook isn't delivering: check Stripe, Developers, Webhooks, recent deliveries. Make a
   test tip before the first run, or it can only warn that there's nothing to compare.

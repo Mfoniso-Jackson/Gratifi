@@ -21,13 +21,61 @@ async function loadDemoEvent(eventId: string | undefined) {
   return result.data as any;
 }
 
+/** A note sent without a tip. Its id is random and only the sender is sent here, so the note can be shown. */
+async function loadNote(noteId: string | undefined) {
+  if (!noteId || !/^[0-9a-f-]{36}$/i.test(noteId)) return null;
+  const result = await createServiceClient()
+    .from("thank_you_notes")
+    .select("*, workers(display_name), venues(name, slug, referral_code)")
+    .eq("id", noteId)
+    .maybeSingle();
+  return result.data as any;
+}
+
 export default async function SuccessPage({
   searchParams
 }: {
-  searchParams: Promise<{ event?: string; dream?: string; match?: string; before?: string; session_id?: string }>;
+  searchParams: Promise<{ event?: string; note?: string; dream?: string; match?: string; before?: string; session_id?: string }>;
 }) {
   const params = await searchParams;
   const db = createServiceClient();
+  const note = await loadNote(params.note);
+  if (note) {
+    const name = note.workers?.display_name ?? "them";
+    return (
+      <PublicShell minimal>
+        <section className="mx-auto grid min-h-[60vh] max-w-xl content-center px-5 py-10 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint">
+            <svg viewBox="0 0 24 24" className="h-8 w-8" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1f5c34" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">Your note is on its way to {name}</h1>
+          <p className="mt-3 text-ink/70">They&apos;ll see it next time they open their thank-yous.</p>
+          <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-5 text-left">
+            <p className="text-lg font-semibold">To {name}</p>
+            <p className="text-sm text-ink/60">{note.venues?.name}</p>
+            <p className="mt-3 rounded-xl bg-paper p-3 leading-7 text-ink/80">“{note.message}”</p>
+          </div>
+          <Link
+            href={note.venues?.slug ? `/v/${note.venues.slug}` : "/"}
+            className="mx-auto mt-8 rounded-full border border-ink/15 bg-white px-6 py-3 font-medium hover:border-ink/40"
+          >
+            Done
+          </Link>
+          <p className="mt-10 text-sm text-ink/60">
+            Run a café, bar or salon?{" "}
+            <Link
+              href={note.venues?.referral_code ? `/for-venues?ref=${note.venues.referral_code}` : "/for-venues"}
+              className="font-medium text-ink underline underline-offset-4"
+            >
+              Get GratiFi for your venue
+            </Link>
+          </p>
+        </section>
+      </PublicShell>
+    );
+  }
   const receipt: Receipt | null = isDemoMode()
     ? null
     : params.session_id

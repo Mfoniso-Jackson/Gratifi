@@ -10,6 +10,7 @@ import { loadVenueAccess } from "@/lib/billing/access";
 import { adminApiAccess, scopeToVenues } from "@/lib/auth/access";
 import { coverFeePence } from "@/lib/payments/fees";
 import { canTakeCardTips } from "@/lib/payouts/ConnectService";
+import { isNoteOnly, NoteSchema, sendNote } from "@/lib/services/NoteService";
 
 /** Latest tips, for signed-in admins and venue owners only (scoped to their venues). Tips include notes. */
 export async function GET() {
@@ -25,6 +26,9 @@ export async function POST(request: Request) {
   if (!(await rateLimit(`checkout:${clientKey(request.headers)}`))) return protocolError("Too many requests", 429);
 
   const form = await request.formData();
+  // A hidden field people can't see; simple bots fill it in.
+  if (String(form.get("website") ?? "") !== "") return protocolError("Not sent", 400);
+  const noteOnly = isNoteOnly(form.get("amountPence"));
   const amountPence = Number(form.get("amountPence"));
   const workerId = String(form.get("workerId"));
   const venueId = String(form.get("venueId"));
@@ -39,6 +43,20 @@ export async function POST(request: Request) {
   if (!venue.data) return protocolError("Venue not found", 404);
   if (!(await loadVenueAccess(createServiceClient(), venue.data)).takingTips) {
     return protocolError("This venue isn't taking thank-yous right now", 403);
+  }
+
+  if (noteOnly) {
+    // A note on its own: no payment, so it's saved straight away. Limits stop a flood of free notes.
+    if (!(await rateLimit(`note:${clientKey(request.headers)}`, 5, 10 * 60_000))) return protocolError("Too many notes. Try again later.", 429);
+    if (!(await rateLimit(`note-staff:${workerId}`, 30, 60 * 60_000))) return protocolError("Too many notes. Try again later.", 429);
+    const parsed = NoteSchema.safeParse({ workerId, venueId, message });
+    if (!parsed.success) return protocolError(parsed.error.issues[0]?.message ?? "Write a few words to send a note.", 400);
+    try {
+      const note = await sendNote(createServiceClient(), parsed.data);
+      return NextResponse.redirect(new URL(`/success?note=${note.id}`, request.url), 303);
+    } catch {
+      return protocolError("Staff member not found", 404);
+    }
   }
 
   if (isDemoMode()) {

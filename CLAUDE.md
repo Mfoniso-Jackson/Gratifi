@@ -9,7 +9,7 @@ manager insight, a record staff keep), not copy what Strikepay, TiPJAR or card m
 
 ## What GratiFi is and where it's going
 
-GratiFi lets customers thank the people who served them with a tip and a note, by QR code or NFC tap,
+GratiFi lets customers thank the people who served them with a note, and a tip if they choose, by QR code or NFC tap,
 with no app. Tips are paid to the venue's own Stripe account (Stripe Connect) and passed to staff
 through payroll. Each tip gets a salted, permanent record on Base, backed up on Bitcoin.
 
