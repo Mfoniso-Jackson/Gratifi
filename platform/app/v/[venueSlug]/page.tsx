@@ -10,6 +10,7 @@ import { PausedVenue } from "@/components/PausedVenue";
 import { canTakeCardTips } from "@/lib/payouts/ConnectService";
 import { isDemoMode } from "@/lib/demo/mode";
 import { sponsorsEnabled } from "@/lib/features";
+import { getDream } from "@/lib/dreams/DreamService";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,12 @@ export default async function VenuePage({
   if (!isDemoMode() && !canTakeCardTips(venue.data)) return <PausedVenue venueName={venue.data.name} reason="setting_up" />;
   const workers = await new WorkerService(db).listByVenue(venue.data.id);
   const team = workers.data ?? [];
+  // Lead with the person: each approved dream shows under their name.
+  const dreamTitles = new Map<string, string>();
+  for (const w of team as any[]) {
+    const dream = await getDream(db, w.id);
+    if (dream) dreamTitles.set(w.id, dream.title);
+  }
 
   return (
     <PublicShell minimal>
@@ -50,6 +57,11 @@ export default async function VenuePage({
               <div className="flex-1">
                 <p className="text-lg font-semibold">{worker.display_name}</p>
                 <p className="text-sm text-ink/60">{worker.role}</p>
+                {dreamTitles.has(worker.id) && (
+                  <p className="mt-1 text-sm text-ink/80">
+                    <span className="font-medium text-coral-deep">Dream:</span> {dreamTitles.get(worker.id)}
+                  </p>
+                )}
               </div>
               <span className="text-2xl text-ink/60 transition group-hover:translate-x-1 group-hover:text-ink">›</span>
             </Link>

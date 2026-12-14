@@ -3,7 +3,7 @@ import { Avatar, PublicShell, Stat } from "@/components/Shell";
 import { requireStaff } from "@/lib/auth/staff";
 import { createServiceClient } from "@/lib/supabase/server";
 import { isCounted, staffSummary } from "@/lib/services/StaffService";
-import { sponsorsEnabled } from "@/lib/features";
+import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { dreamView, latestDreamRow } from "@/lib/dreams/DreamService";
 import { DreamCard } from "@/components/DreamCard";
 import { DreamForm } from "./DreamForm";
@@ -45,7 +45,7 @@ export default async function StaffPage() {
   const summary = staffSummary(events);
   const me = workers.at(0);
   const venueNames = workers.map((w) => w.venues?.name).filter(Boolean).join(" and ");
-  const myDream = sponsorsEnabled() ? await latestDreamRow(db, me.id) : null;
+  const myDream = dreamsEnabled() ? await latestDreamRow(db, me.id) : null;
   const myDreamView = myDream && (myDream.status === "active" || myDream.status === "funded") ? await dreamView(db, myDream) : null;
 
   return (
@@ -65,10 +65,14 @@ export default async function StaffPage() {
           <Stat label="Thank-yous" value={String(summary.thankYous + notes.length)} />
         </div>
 
-        {sponsorsEnabled() && (
+        {dreamsEnabled() && (
           <section className="mt-10">
             <h2 className="text-xl font-semibold">Your dream</h2>
-            <p className="mt-1 text-sm text-ink/60">Something you&apos;re saving for. Customers can put their tip toward it, and a sponsor may match it.</p>
+            <p className="mt-1 text-sm text-ink/60">
+              {sponsorsEnabled()
+                ? "Something you're saving for. Customers can put their tip toward it, and a sponsor may match it."
+                : "What are you working toward? A business of your own, a course, a trip, a home. Customers see it when they thank you, and can cheer you on. Your manager approves it first."}
+            </p>
             <div className="mt-3 grid gap-3">
               {myDream && myDream.status === "pending" && (
                 <div className="rounded-2xl border border-ink/10 bg-white p-5">
@@ -82,7 +86,7 @@ export default async function StaffPage() {
               )}
               {myDreamView && (
                 <>
-                  <DreamCard dream={myDreamView} workerName={me.display_name} />
+                  <DreamCard dream={myDreamView} workerName={me.display_name} forCustomer={false} />
                   <form action={withdrawMyDream}>
                     <input type="hidden" name="dreamId" value={myDreamView.id} />
                     <button className="text-sm text-ink/60 underline">Withdraw my dream</button>
@@ -94,7 +98,7 @@ export default async function StaffPage() {
                   Your manager didn&apos;t approve &ldquo;{myDream.title}&rdquo;{myDream.review_note ? `: ${myDream.review_note}` : "."} You can suggest another.
                 </p>
               )}
-              {(!myDream || myDream.status === "declined" || myDream.status === "funded") && <DreamForm workerId={me.id} />}
+              {(!myDream || myDream.status === "declined" || myDream.status === "funded") && <DreamForm workerId={me.id} moneyLinked={sponsorsEnabled()} />}
             </div>
           </section>
         )}

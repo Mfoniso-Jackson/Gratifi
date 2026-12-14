@@ -61,6 +61,8 @@ Use this checklist after the repo is deployed and before taking live payments.
 - Venues choose a plan at `/admin/billing` (Stripe test mode first). Turn on the Stripe customer portal for "Manage billing".
 - Staff sign in at `/staff/login` after a manager invites them from the Staff page.
 - Payroll export is at `/admin/payroll` (Pro, the add-on, or during the pilot).
+- Dreams without money (a staff member's vision, approved by their manager) are on by default. Turn
+  them off with `GRATIFI_DREAMS_ENABLED=false`.
 - Sponsors and the Dream Fund stay off until legal sign-off. Set them up at `/admin/sponsors`, then set `GRATIFI_SPONSORS_ENABLED=true` to show them to customers.
 - **When a pilot ends without a plan:** venues get a 7-day grace period (`PILOT_GRACE_DAYS`), then stop taking new tips. Their dashboard, history, payroll export and billing keep working, and choosing a plan restarts them at once. Tick "Don't bill this venue" on a venue's admin page for founding pilots you've comped.
 - Staff can propose their own dream at `/staff`; managers approve it on the Staff page. Venue owners can block sponsors on their venue's page. The public Dream Wall is at `/dreams`. All three show only when sponsors are switched on.
@@ -149,11 +151,18 @@ Use this checklist after the repo is deployed and before taking live payments.
   get spam, tell GratiFi; the limits are in `app/api/v1/recognitions/route.ts`.
 - Add the new privacy wording on notes without a tip to the lawyer's review.
 
+## Dreams without a cost (migration 021)
+
+- Apply `supabase/migrations/021_dreams_without_cost.sql`. Staff can now share a dream without a cost.
+- Ask the lawyer to confirm that the money side of dreams ("put my tip toward a dream", progress bars,
+  sponsor matching) is allowed, including at venues that share tips among staff. Until then, leave
+  `GRATIFI_SPONSORS_ENABLED` off.
+
 ## Automatic checks
 
 - Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and
   without `--test` before the first real tip. It checks settings, every database change from 014 on,
-  that public reads are closed (016), notes without a tip (020), and the Stripe webhook. It changes
+  that public reads are closed (016), notes without a tip (020), dreams without a cost (021), and the Stripe webhook. It changes
   nothing.
 - It also compares the last 7 days of paid tips in Stripe with the tips GratiFi recorded. If any are
   missing, the webhook isn't delivering: check Stripe, Developers, Webhooks, recent deliveries. Make a

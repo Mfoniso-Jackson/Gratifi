@@ -6,7 +6,7 @@ import { canAccessVenue, requireAdmin, scopeToVenues } from "@/lib/auth/access";
 import { appConfig } from "@/lib/config";
 import { isDemoMode } from "@/lib/demo/mode";
 import { findUserIdByEmail } from "@/lib/supabase/authUsers";
-import { sponsorsEnabled } from "@/lib/features";
+import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +93,7 @@ export default async function WorkersPage() {
   const venues = await scopeToVenues(db.from("venues").select("id, name").eq("status", "active"), context, "id").order("name");
   const workerIds = ((workers.data ?? []) as any[]).map((w) => w.id);
   const pendingDreams =
-    sponsorsEnabled() && workerIds.length
+    dreamsEnabled() && workerIds.length
       ? (((await db.from("worker_dreams").select("*, workers(display_name)").in("worker_id", workerIds).eq("status", "pending")).data ?? []) as any[])
       : [];
 
@@ -103,13 +103,16 @@ export default async function WorkersPage() {
       {pendingDreams.length > 0 && (
         <section className="mt-6 rounded-xl border border-ink/10 bg-white p-4">
           <h2 className="font-semibold">Dreams waiting for your approval</h2>
-          <p className="text-sm text-ink/60">Approved dreams show on the staff member&apos;s tip page{" "}and, if they chose, the public Dream Wall.</p>
+          <p className="text-sm text-ink/60">
+            Approved dreams show on the staff member&apos;s tip page and your venue page
+            {sponsorsEnabled() ? ", and, if they chose, the public Dream Wall" : ""}. Check it&apos;s something they&apos;re happy for customers to see.
+          </p>
           <div className="mt-3 grid gap-3">
             {pendingDreams.map((d) => (
               <form key={d.id} action={reviewDream} className="grid gap-2 rounded-lg bg-[#f6f7f2] p-3 sm:grid-cols-[1fr_auto] sm:items-center">
                 <input type="hidden" name="dreamId" value={d.id} />
                 <div>
-                  <p className="font-medium">{d.workers?.display_name}: {d.title} · £{(d.target_pence / 100).toFixed(0)}</p>
+                  <p className="font-medium">{d.workers?.display_name}: {d.title}{d.target_pence ? ` · £${(d.target_pence / 100).toFixed(0)}` : ""}</p>
                   {d.story && <p className="text-sm text-ink/70">&ldquo;{d.story}&rdquo;</p>}
                   <input id={`note-${d.id}`} name="note" placeholder="Note if declining (optional)" aria-label="Note if declining" className="mt-2 w-full rounded-md border border-ink/15 bg-white px-3 py-1.5 text-sm" />
                 </div>

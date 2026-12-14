@@ -25,7 +25,9 @@ describe("sponsors and the Dream Fund", () => {
     expect(sponsorsEnabled({})).toBe(false);
     expect(sponsorsEnabled({ GRATIFI_SPONSORS_ENABLED: "true" })).toBe(true);
     process.env.GRATIFI_DEMO_MODE = "false";
-    expect(await getDream(createDemoClient({ env: {} }), MAYA)).toBeNull();
+    // Outside demo mode the dream still shows as a vision, with the sponsor and money side hidden.
+    const dream = await getDream(createDemoClient({ env: {} }), MAYA);
+    expect(dream).toMatchObject({ title: "Level 2 barista course", money_linked: false, sponsor_name: null, fund_left_pence: null });
   });
 
   it("shows a sponsored dream with the sponsor's name and fund", async () => {

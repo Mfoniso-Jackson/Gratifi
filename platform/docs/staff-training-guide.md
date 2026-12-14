@@ -13,6 +13,9 @@ The note is the point; the tip is optional.
 1. Their own tip page (scan their badge together), with their name and photo.
 2. Where they read their notes: the staff view at `/staff` after signing in.
 3. Where their tips go, using the card below.
+4. Their dream, if they'd like to share one: what they're working toward, such as a business of their
+   own, a course or a trip. They add it on their staff page, their manager approves it, and customers
+   see it next to their name. It's optional, and they can withdraw it at any time.
 
 ## "Where Your Tips Go" Card
 

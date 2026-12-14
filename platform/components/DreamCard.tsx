@@ -8,14 +8,29 @@ export function DreamCard({
   dream,
   workerName,
   matchedPence = 0,
-  beforePence
+  beforePence,
+  forCustomer = true
 }: {
   dream: Dream;
   workerName: string;
   matchedPence?: number;
   /** Progress before this customer's dream-linked tip; when set, the card shows how far they moved it. */
   beforePence?: number;
+  /** False on the staff member's own page, where the invitation to customers doesn't belong. */
+  forCustomer?: boolean;
 }) {
+  // A dream as a vision: what they're working toward, with no money attached (sponsors switched off).
+  if (!dream.money_linked) {
+    return (
+      <div className="rounded-2xl border border-ink/10 bg-white p-5 text-left">
+        <p className="text-sm font-semibold text-coral-deep">{workerName}&apos;s dream</p>
+        <p className="mt-2 text-xl font-semibold leading-snug">{dream.title}</p>
+        {dream.story && <p className="mt-2 leading-7 text-ink/70">&ldquo;{dream.story}&rdquo;</p>}
+        {forCustomer && <p className="mt-3 text-sm text-ink/60">A few kind words help. Cheer {workerName} on in your note.</p>}
+      </div>
+    );
+  }
+
   const pct = (pence: number) => Math.min(100, Math.round((pence / dream.target_pence) * 100));
   const percent = pct(dream.funded_pence);
   const beforePercent = beforePence === undefined ? percent : pct(beforePence);

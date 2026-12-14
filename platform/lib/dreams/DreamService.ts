@@ -1,15 +1,18 @@
-import { sponsorsEnabled } from "@/lib/features";
+import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { dreamContribution } from "@/lib/dreams/math";
 
 /**
- * The Dream Fund: a staff member's goal, optionally backed by a sponsor campaign.
- * Everything here returns nothing while sponsors are switched off (see lib/features.ts).
+ * Dreams: what a staff member is working toward. Shown as a vision while sponsors are off (no cost,
+ * progress or matching), and as the Dream Fund, with money linked, once sponsors are switched on
+ * (see lib/features.ts).
  */
 export interface Dream {
   id: string;
   worker_id: string;
   title: string;
   story: string | null;
+  /** True only when tips can count toward it: sponsors switched on and a cost set. */
+  money_linked: boolean;
   target_pence: number;
   funded_pence: number;
   status: "active" | "funded" | "withdrawn";
@@ -30,9 +33,9 @@ async function campaignFor(db: any, campaignId: string | null) {
   return { campaign, sponsor };
 }
 
-/** The dream shown for a worker, or null (none, withdrawn, or sponsors switched off). */
+/** The dream shown for a worker, or null (none, not approved, withdrawn, or dreams switched off). */
 export async function getDream(db: any, workerId: string): Promise<Dream | null> {
-  if (!sponsorsEnabled()) return null;
+  if (!dreamsEnabled()) return null;
   const rows = ((await db.from("worker_dreams").select("*").eq("worker_id", workerId)).data ?? []) as any[];
   // Only approved dreams show to customers: pending ones wait for a manager, declined ones never show.
   const row = rows.filter((r) => r.status === "active" || r.status === "funded").sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).at(0);
@@ -43,6 +46,10 @@ export async function getDream(db: any, workerId: string): Promise<Dream | null>
 /** Builds the customer-facing view of a dream row, including its sponsor where the venue allows it. */
 export async function dreamView(db: any, row: any): Promise<Dream> {
   const workerId = row.worker_id;
+  // Without the money side, a dream is just the vision: no sponsor, cost or progress is shown.
+  if (!sponsorsEnabled() || !row.target_pence) {
+    return { ...dreamFields(row), money_linked: false, campaign_id: null, sponsor_name: null, sponsor_logo_url: null, mode: null, fund_left_pence: null };
+  }
 
   const backing = await campaignFor(db, row.sponsor_campaign_id);
   if (backing) {
@@ -54,10 +61,11 @@ export async function dreamView(db: any, row: any): Promise<Dream> {
       ? (await db.from("venue_sponsor_blocks").select("sponsor_id").eq("venue_id", worker.venue_id).eq("sponsor_id", backing.sponsor.id).maybeSingle()).data
       : null;
     // A campaign only shows in venues it runs in, and never where the venue has blocked the sponsor.
-    if (!link || link.blocked || venueBlock) return { ...dreamFields(row), campaign_id: null, sponsor_name: null, sponsor_logo_url: null, mode: null, fund_left_pence: null };
+    if (!link || link.blocked || venueBlock) return { ...dreamFields(row), money_linked: true, campaign_id: null, sponsor_name: null, sponsor_logo_url: null, mode: null, fund_left_pence: null };
   }
   return {
     ...dreamFields(row),
+    money_linked: true,
     campaign_id: backing?.campaign.id ?? null,
     sponsor_name: backing?.sponsor.name ?? null,
     sponsor_logo_url: backing?.sponsor.logo_url ?? null,
@@ -72,8 +80,8 @@ function dreamFields(row: any) {
     worker_id: row.worker_id,
     title: row.title,
     story: row.story ?? null,
-    target_pence: row.target_pence,
-    funded_pence: row.funded_pence,
+    target_pence: row.target_pence ?? 0,
+    funded_pence: row.funded_pence ?? 0,
     status: row.status
   };
 }
@@ -84,8 +92,9 @@ function dreamFields(row: any) {
  * only ever counted once, so a repeated Stripe webhook changes nothing.
  */
 export async function applyDreamTip(db: any, input: { workerId: string; amountPence: number; recognitionId?: string | null }) {
+  if (!sponsorsEnabled()) return null;
   const dream = await getDream(db, input.workerId);
-  if (!dream || dream.status !== "active") return null;
+  if (!dream || dream.status !== "active" || !dream.money_linked) return null;
   if (input.recognitionId) {
     const existing = await db.from("dream_contributions").select("id").eq("recognition_event_id", input.recognitionId).maybeSingle();
     if (existing.data) return null;
@@ -126,23 +135,32 @@ export async function latestDreamRow(db: any, workerId: string) {
 export interface DreamProposal {
   title: string;
   story: string | null;
-  targetPence: number;
+  /** Null when no cost is asked for (dreams as a vision, while sponsors are off). */
+  targetPence: number | null;
   showOnWall: boolean;
 }
 
 export type DreamProposalErrors = Partial<Record<"title" | "story" | "target", string>>;
 
-/** Staff-proposed dreams: £10 to £5,000, a short title and an optional note in their own words. */
-export function readDreamProposal(formData: FormData): { proposal: DreamProposal; errors: DreamProposalErrors } {
+/**
+ * Staff-proposed dreams: a short title and an optional note in their own words. A cost (£10 to £5,000)
+ * is only asked for when money can be linked; otherwise it's left out.
+ */
+export function readDreamProposal(formData: FormData, options: { askCost?: boolean } = { askCost: true }): { proposal: DreamProposal; errors: DreamProposalErrors } {
   const title = String(formData.get("title") ?? "").trim();
   const story = String(formData.get("story") ?? "").trim();
   const pounds = Number(String(formData.get("target") ?? "").replace(/[£,\s]/g, ""));
   const errors: DreamProposalErrors = {};
   if (title.length < 3 || title.length > 80) errors.title = "Describe your dream in 3 to 80 characters.";
   if (story.length > 280) errors.story = "Keep it under 280 characters.";
-  if (!Number.isFinite(pounds) || pounds < 10 || pounds > 5000) errors.target = "Enter a cost between £10 and £5,000.";
+  if (options.askCost && (!Number.isFinite(pounds) || pounds < 10 || pounds > 5000)) errors.target = "Enter a cost between £10 and £5,000.";
   return {
-    proposal: { title, story: story || null, targetPence: Math.round((Number.isFinite(pounds) ? pounds : 0) * 100), showOnWall: formData.get("showOnWall") === "on" },
+    proposal: {
+      title,
+      story: story || null,
+      targetPence: options.askCost ? Math.round((Number.isFinite(pounds) ? pounds : 0) * 100) : null,
+      showOnWall: formData.get("showOnWall") === "on"
+    },
     errors
   };
 }
@@ -180,7 +198,7 @@ export async function listWallDreams(db: any, options: { venueSlug?: string | nu
     });
   }
 
-  const progress = (item: WallItem) => item.dream.funded_pence / item.dream.target_pence;
+  const progress = (item: WallItem) => (item.dream.target_pence ? item.dream.funded_pence / item.dream.target_pence : 0);
   return items.sort((a, b) => {
     if (a.dream.status !== b.dream.status) return a.dream.status === "active" ? -1 : 1;
     return progress(b) - progress(a);

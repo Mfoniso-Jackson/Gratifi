@@ -33,11 +33,13 @@ export function DreamTipForm({
   const [amount, setAmount] = useState<number | null>(null);
   const tipping = amount !== null && amount > 0;
   const tip = amount ?? 0;
-  const [linked, setLinked] = useState(Boolean(dream));
+  // Tips only count toward a dream when money is linked to it (sponsors switched on).
+  const moneyDream = dream?.money_linked ? dream : null;
+  const [linked, setLinked] = useState(Boolean(moneyDream));
   const [coverFee, setCoverFee] = useState(false);
   const fee = tipping ? coverFeePence(tip) : 0;
-  const preview = dream && linked && tipping ? dreamContribution(dream, tip) : null;
-  const afterPercent = preview && dream ? Math.min(100, Math.round((preview.after / dream.target_pence) * 100)) : 0;
+  const preview = moneyDream && linked && tipping ? dreamContribution(moneyDream, tip) : null;
+  const afterPercent = preview && moneyDream ? Math.min(100, Math.round((preview.after / moneyDream.target_pence) * 100)) : 0;
 
   return (
     <form action="/api/v1/recognitions" method="post" className="mt-8 grid gap-6">
@@ -61,7 +63,7 @@ export function DreamTipForm({
           minLength={tipping ? undefined : 2}
           maxLength={280}
           rows={3}
-          placeholder={`What did ${workerName} do that made your day?`}
+          placeholder={dream ? `What did ${workerName} do that made your day? Or wish them luck with their dream.` : `What did ${workerName} do that made your day?`}
           className="rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-ink/40"
         />
       </label>
@@ -90,7 +92,7 @@ export function DreamTipForm({
         </div>
       </fieldset>
 
-      {dream && tipping && (
+      {moneyDream && tipping && (
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink/10 has-[:checked]:ring-2 has-[:checked]:ring-coral">
           <input
             type="checkbox"
@@ -104,10 +106,10 @@ export function DreamTipForm({
             <span className="mt-1 block text-sm leading-6 text-ink/70">
               {preview
                 ? preview.match > 0
-                  ? `Your ${pounds(preview.fromTip)} + a ${pounds(preview.match)} match from ${dream.sponsor_name} takes ${workerName} to ${afterPercent}% of the goal.`
+                  ? `Your ${pounds(preview.fromTip)} + a ${pounds(preview.match)} match from ${moneyDream.sponsor_name} takes ${workerName} to ${afterPercent}% of the goal.`
                   : `Your ${pounds(preview.fromTip)} takes ${workerName} to ${afterPercent}% of the goal.`
-                : dream.sponsor_name
-                  ? `${dream.sponsor_name} matches tips that go toward the dream.`
+                : moneyDream.sponsor_name
+                  ? `${moneyDream.sponsor_name} matches tips that go toward the dream.`
                   : "Your tip is counted toward the dream."}
             </span>
           </span>

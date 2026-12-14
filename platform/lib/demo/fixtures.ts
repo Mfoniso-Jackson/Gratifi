@@ -311,6 +311,20 @@ export function buildDemoData(): Record<string, Row[]> {
       proposed_by: "staff",
       show_on_wall: true,
       created_at: daysAgo(1)
+    },
+    {
+      // A dream as a vision: no cost, so no money is linked to it (migration 021).
+      id: demoUuid("de30f006", 4),
+      worker_id: workers[2].id,
+      sponsor_campaign_id: null,
+      title: "Open my own Caribbean bakery",
+      story: "My gran's recipes deserve a shopfront. I'm learning the business side here first.",
+      target_pence: null,
+      funded_pence: 0,
+      status: "active",
+      proposed_by: "staff",
+      show_on_wall: false,
+      created_at: daysAgo(9)
     }
   ];
   const dream_contributions: Row[] = [

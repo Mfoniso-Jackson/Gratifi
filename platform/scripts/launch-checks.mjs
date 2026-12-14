@@ -36,8 +36,8 @@ export const MIGRATION_PROBES = [
   { migration: "020_thank_you_notes", table: "thank_you_notes", columns: "id" }
 ];
 
-/** Migrations that only change who can read what. They can't be seen from columns, so they're listed for the person to confirm. */
-export const POLICY_ONLY_MIGRATIONS = ["019_staff_views_admin_only"];
+/** Migrations that only change who can read what, or a column's rules. A read can't detect them, so they're listed for the person to confirm. */
+export const POLICY_ONLY_MIGRATIONS = ["019_staff_views_admin_only", "021_dreams_without_cost"];
 
 const pass = (name, detail = "") => ({ name, status: "pass", detail });
 const warn = (name, detail) => ({ name, status: "warn", detail });

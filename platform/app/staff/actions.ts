@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth/staff";
-import { sponsorsEnabled } from "@/lib/features";
+import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { latestDreamRow, readDreamProposal, type DreamProposalErrors } from "@/lib/dreams/DreamService";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -13,12 +13,13 @@ export interface DreamFormState {
 
 /** A staff member proposes a dream for one of their own worker records; their manager approves it. */
 export async function proposeDream(_previous: DreamFormState, formData: FormData): Promise<DreamFormState> {
-  if (!sponsorsEnabled()) return { errors: { form: "Dreams aren't switched on yet." }, saved: false };
+  if (!dreamsEnabled()) return { errors: { form: "Dreams aren't switched on yet." }, saved: false };
   const workers = await requireStaff();
   const worker = workers.find((w) => w.id === String(formData.get("workerId")));
   if (!worker) return { errors: { form: "We couldn't find your staff record." }, saved: false };
 
-  const { proposal, errors } = readDreamProposal(formData);
+  // A cost is only asked for when tips can count toward the dream (sponsors switched on).
+  const { proposal, errors } = readDreamProposal(formData, { askCost: sponsorsEnabled() });
   if (Object.keys(errors).length > 0) return { errors, saved: false };
 
   const db = createServiceClient();
@@ -35,7 +36,7 @@ export async function proposeDream(_previous: DreamFormState, formData: FormData
     funded_pence: 0,
     status: "pending",
     proposed_by: "staff",
-    show_on_wall: proposal.showOnWall
+    show_on_wall: sponsorsEnabled() ? proposal.showOnWall : false
   });
   revalidatePath("/staff");
   return { errors: {}, saved: true };

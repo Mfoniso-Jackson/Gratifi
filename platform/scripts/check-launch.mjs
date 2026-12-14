@@ -55,7 +55,7 @@ if (env.STRIPE_SECRET_KEY) {
 }
 
 checks.push({
-  name: "Access-only database changes",
+  name: "Database changes to confirm by hand",
   status: "warn",
   detail: `Can't be checked from here. Confirm these were applied: ${POLICY_ONLY_MIGRATIONS.join(", ")}.`
 });

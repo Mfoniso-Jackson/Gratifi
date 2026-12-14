@@ -44,3 +44,23 @@ test("a brand is invoiced for its placement fee", async ({ page }) => {
   await page.getByRole("button", { name: "Send invoice" }).click();
   await expect(page.getByText("Awaiting payment")).toBeVisible();
 });
+
+test("a staff member's dream shows as a vision on the venue and tip pages, with no money attached", async ({ page }) => {
+  await page.goto("/v/demo-cafe");
+  await expect(page.getByRole("link", { name: /Aisha.*Dream: Open my own Caribbean bakery/ })).toBeVisible();
+  await page.getByRole("link", { name: /Aisha/ }).click();
+
+  await expect(page.getByText("Aisha's dream")).toBeVisible();
+  await expect(page.getByText("Open my own Caribbean bakery")).toBeVisible();
+  await expect(page.getByText("Cheer Aisha on in your note.")).toBeVisible();
+  // No cost, progress or "put my tip toward" option for a dream with no money linked.
+  await expect(page.getByText(/% of the goal|toward Aisha's dream/)).toHaveCount(0);
+  await page.locator("label", { hasText: "£5" }).first().click();
+  await expect(page.getByText("Put my tip toward")).toHaveCount(0);
+
+  await page.locator("label", { hasText: "No tip" }).click();
+  await page.getByLabel(/Your note/).fill("You'll smash it. Save me a patty!");
+  await page.getByRole("button", { name: "Send note to Aisha" }).click();
+  await expect(page.getByRole("heading", { name: "Your note is on its way to Aisha" })).toBeVisible();
+  await expect(page.getByText("Open my own Caribbean bakery")).toBeVisible();
+});

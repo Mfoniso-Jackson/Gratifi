@@ -40,7 +40,9 @@ is the long-term product.
 5. **Workers are users too.** Don't design data or features that would stop a worker's record moving
    between venues later.
 6. **Sponsors and the Dream Fund stay switched off** (`GRATIFI_SPONSORS_ENABLED`) until the legal
-   review clears them.
+   review clears them. Dreams as a vision (what a staff member is working toward, with no money
+   linked) are on (`GRATIFI_DREAMS_ENABLED`); never add a cost, progress or matching outside the
+   sponsors switch.
 7. **Never pressure people to tip.** No pop-ups, no pre-selected tip, no reminders, nothing at the
    card machine. Notes are an invitation and tips are optional; customers resent tip prompts.
 8. **Lead with the person.** Customers want to thank whoever served them, so staff badges and staff

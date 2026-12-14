@@ -42,6 +42,7 @@ export default async function SuccessPage({
   const note = await loadNote(params.note);
   if (note) {
     const name = note.workers?.display_name ?? "them";
+    const noteDream = await getDream(db, note.worker_id);
     return (
       <PublicShell minimal>
         <section className="mx-auto grid min-h-[60vh] max-w-xl content-center px-5 py-10 text-center">
@@ -57,6 +58,11 @@ export default async function SuccessPage({
             <p className="text-sm text-ink/60">{note.venues?.name}</p>
             <p className="mt-3 rounded-xl bg-paper p-3 leading-7 text-ink/80">“{note.message}”</p>
           </div>
+          {noteDream && (
+            <div className="mt-4">
+              <DreamCard dream={noteDream} workerName={name} />
+            </div>
+          )}
           <Link
             href={note.venues?.slug ? `/v/${note.venues.slug}` : "/"}
             className="mx-auto mt-8 rounded-full border border-ink/15 bg-white px-6 py-3 font-medium hover:border-ink/40"

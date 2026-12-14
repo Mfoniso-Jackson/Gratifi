@@ -45,6 +45,16 @@ Deployed contract address.
 `MIN_TIP_AMOUNT_PENCE` / `MAX_TIP_AMOUNT_PENCE`  
 Server-side payment amount limits.
 
+`GRATIFI_DREAMS_ENABLED`  
+Optional. Dreams are on by default: staff share what they're working toward, managers approve it,
+and customers see it on the venue and tip pages. No money is linked to it. Set to `false` to hide
+dreams everywhere.
+
+`GRATIFI_SPONSORS_ENABLED`  
+Optional. Off until legal review. `true` adds the money side of dreams: a cost and progress bar, tips
+counted toward the dream, sponsor matching and the public Dream Wall. In demo mode these show unless
+this is set to `false`, which previews what pilot venues see.
+
 ## Privacy notice and terms
 
 These fill in the business details on `/privacy` and `/terms`. They're kept out of the code so the
