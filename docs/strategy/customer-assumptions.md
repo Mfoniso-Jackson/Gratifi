@@ -46,7 +46,7 @@ without extra admin or annoyed customers.
 | Assumption | Confidence | Evidence | How the pilot tests it |
 | --- | --- | --- | --- |
 | Keeping staff is a pressing problem | High | UK hospitality staff turnover is 52% to 75% a year depending on the source (CIPD; Pineapple and Sona); only about 1 in 4 new starters stay past the early weeks (Dojo, Harri) | Ask owners about turnover and hiring costs at the start |
-| They'll pay for recognition that helps keep staff | **Low: the riskiest assumption** | Recognition is linked with retention in surveys, but most evidence comes from vendors and is correlational | Day 25 question: "Would you pay for this?" (target 2 of 3 owners) |
+| They'll pay for recognition that helps keep staff | **Low: the riskiest assumption** | Recognition is linked with retention in surveys, but most evidence comes from vendors and is correlational | Day 25 question: "Will you start the Starter plan on 3 March?" (target 2 of 3 owners commit) |
 | They want tipping-law compliance made easy | Medium | The law requires a written policy, fair allocation and no deductions; records help | Do owners use the payroll export? Do they ask for a policy template? |
 | They won't accept admin or set-up work | High | Pilots stall at set-up | Time to set up; whether they finish Stripe onboarding unaided |
 | They fear anything that annoys customers | Medium | Tipping fatigue data above | Any customer complaints the owner hears |
@@ -111,7 +111,7 @@ Short, open questions. Write down exact words, not summaries.
 1. How many people have left in the last year, and what did that cost you?
 2. How do you handle tips and the tipping law today?
 3. What has GratiFi changed, if anything?
-4. Would you pay for it, and what would make it a clear yes?
+4. Will you start the Starter plan on 3 March? If not yet, what would make it a clear yes?
 5. Did you open "This week" (the weekly summary)? Did you read any of it to your team? What happened?
 6. (Day 25 only) How would you feel if you could no longer use GratiFi: very disappointed, somewhat
    disappointed, or not disappointed? Why?

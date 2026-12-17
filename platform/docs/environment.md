@@ -52,8 +52,9 @@ dreams everywhere.
 
 `GRATIFI_SPONSORS_ENABLED`  
 Optional. Off until legal review. `true` adds the money side of dreams: a cost and progress bar, tips
-counted toward the dream, sponsor matching and the public Dream Wall. In demo mode these show unless
-this is set to `false`, which previews what pilot venues see.
+counted toward the dream, sponsor matching and the public Dream Wall. Demo mode follows the same
+switch, so a demo for an owner shows exactly what pilot venues get. Set it to `true` in a demo only
+when pitching to brands.
 
 ## Privacy notice and terms
 

@@ -21,7 +21,8 @@ describe("switches", () => {
   });
 
   it("lets demo mode preview what pilot venues see", () => {
-    expect(sponsorsEnabled({ GRATIFI_DEMO_MODE: "true" })).toBe(true);
+    expect(sponsorsEnabled({ GRATIFI_DEMO_MODE: "true" })).toBe(false);
+    expect(sponsorsEnabled({ GRATIFI_DEMO_MODE: "true", GRATIFI_SPONSORS_ENABLED: "true" })).toBe(true);
     expect(sponsorsEnabled({ GRATIFI_DEMO_MODE: "true", GRATIFI_SPONSORS_ENABLED: "false" })).toBe(false);
   });
 });

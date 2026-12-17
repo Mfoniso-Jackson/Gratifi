@@ -93,9 +93,9 @@ export function pilotScorecard(input: ScorecardInput): ScorecardLine[] {
     ),
     line(
       "ownersWouldPay",
-      "Owners who would pay",
+      "Owners committed to paying",
       answered.length ? yes / pilot.length : null,
-      answered.length ? `${yes} of ${pilot.length} owners said yes` : "Record each owner's answer on their pilot profile"
+      answered.length ? `${yes} of ${pilot.length} owners committed to a plan` : "Record each owner's answer on their pilot profile"
     )
   ];
 }

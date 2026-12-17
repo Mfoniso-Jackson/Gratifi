@@ -128,7 +128,7 @@ Use this checklist after the repo is deployed and before taking live payments.
 ## Pilot scorecard and hiding notes (migration 018)
 
 - Apply `supabase/migrations/018_pilot_scorecard.sql`. It adds the staff tip views log, the owner's
-  "would pay" answer, and the time a note was hidden.
+  day 25 answer on paying, and the time a note was hidden.
 - Set each pilot venue's start date so the scorecard on `/admin/pilot` counts from it.
 - Check a manager can press **Hide note** on the Tips page, and the note disappears from the staff view.
 

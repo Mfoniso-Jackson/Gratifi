@@ -54,5 +54,5 @@ staff. The worker account that moves between jobs and countries is the network e
 ## What to measure
 
 Stage 1: scans that become tips (over 30%), tips with a note (over 50%), staff reading their tips
-weekly (over 60%), owners who'd pay after 30 days (2 of 3). From stage 2: tip volume through
+weekly (over 60%), owners who commit to a paid plan on day 25 (2 of 3). From stage 2: tip volume through
 GratiFi, revenue growth, venues joining by referral, and worker accounts that move between venues.

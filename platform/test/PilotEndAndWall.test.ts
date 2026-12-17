@@ -36,6 +36,7 @@ describe("with demo data", () => {
   beforeEach(() => {
     delete (globalThis as { __gratifiDemoData?: unknown }).__gratifiDemoData;
     process.env.GRATIFI_DEMO_MODE = "true";
+    process.env.GRATIFI_SPONSORS_ENABLED = "true";
     delete process.env.UPSTASH_REDIS_REST_URL;
   });
   afterEach(() => {

@@ -83,7 +83,7 @@ test("an owner sets up payouts so tips are paid to their own Stripe account", as
 test("the pilot dashboard shows the scorecard for the four targets", async ({ page }) => {
   await page.goto("/admin/pilot");
   const scorecard = page.getByRole("region", { name: "Pilot scorecard" });
-  for (const label of ["Scans that become tips", "Tips with a note", "Staff reading their tips each week", "Owners who would pay"]) {
+  for (const label of ["Scans that become tips", "Tips with a note", "Staff reading their tips each week", "Owners committed to paying"]) {
     await expect(scorecard.getByText(label)).toBeVisible();
   }
 });

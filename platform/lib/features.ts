@@ -1,14 +1,11 @@
-import { isDemoMode } from "@/lib/demo/mode";
-
 /**
  * Sponsors and the Dream Fund (tips counted toward a dream, progress bars, sponsor matching) are built
  * but switched off until legal and tax advice confirms dream-linked tips and brand-funded dreams are
- * allowed. Turn on with GRATIFI_SPONSORS_ENABLED=true. Demo mode shows them so they can be pitched to
- * brands, unless GRATIFI_SPONSORS_ENABLED=false (to preview what pilot venues see).
+ * allowed. Turn on with GRATIFI_SPONSORS_ENABLED=true. Demo mode follows the same switch, so an owner
+ * demo shows exactly what pilot venues get; set it to true in a demo only to pitch to brands.
  */
 export function sponsorsEnabled(env: Record<string, string | undefined> = process.env) {
-  if (env.GRATIFI_SPONSORS_ENABLED === "false") return false;
-  return isDemoMode(env) || env.GRATIFI_SPONSORS_ENABLED === "true";
+  return env.GRATIFI_SPONSORS_ENABLED === "true";
 }
 
 /**

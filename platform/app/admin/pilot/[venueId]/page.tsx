@@ -88,11 +88,11 @@ export default async function PilotVenuePage({ params }: { params: Promise<{ ven
         </div>
         <Textarea name="qr_placement_notes" label="QR placement notes" value={venue.qr_placement_notes} />
         <label className="grid w-fit gap-1 text-sm">
-          <span className="font-medium">Day 25: would the owner pay for GratiFi?</span>
+          <span className="font-medium">Day 25: will the owner start paying on 3 March?</span>
           <select name="owner_would_pay" defaultValue={venue.owner_would_pay ?? ""} className="rounded-md border border-ink/15 px-3 py-2">
             <option value="">Not asked yet</option>
-            <option value="yes">Yes</option>
-            <option value="unsure">Not sure</option>
+            <option value="yes">Yes, committed to a plan</option>
+            <option value="unsure">Not yet</option>
             <option value="no">No</option>
           </select>
         </label>

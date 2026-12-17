@@ -19,7 +19,7 @@ The pilot runs with 3 independent venues from 1 February to 2 March 2027. The de
 - More than 30% of scans become tips.
 - More than 50% of tips include a note.
 - More than 60% of staff read their tips each week.
-- 2 of 3 owners say they would pay after 30 days.
+- 2 of 3 owners commit to a paid plan starting 3 March, not just say they like it.
 
 These match the stage 1 measures in `docs/strategy/README.md`. Write down what owners and staff say in
 their own words, as well as the numbers.
@@ -37,8 +37,10 @@ The top of `/admin/pilot` works out the four targets automatically, from venues 
 - **Staff reading their tips each week:** for each full week since the pilot started, the share of
   active staff who opened their tips page at least once, averaged. Each visit is logged once a day per
   staff member (migration 018).
-- **Owners who would pay:** owners who said yes, out of all pilot owners. Record each answer on the
-  venue's pilot profile ("Day 25: would the owner pay for GratiFi?").
+- **Owners committed to paying:** owners who agreed to start a plan on 3 March, out of all pilot
+  owners. Ask on day 25: "Will you start the Starter plan on 3 March?" Count only a clear yes, ideally
+  with the plan chosen in the app. "Not yet" and "maybe" don't count. Record each answer on the
+  venue's pilot profile ("Day 25: will the owner start paying on 3 March?").
 
 Under the scorecard, the page also shows how many pilot staff have kept at least one note with
 "Keep this one". It isn't a target. It's an early sign of whether a private gratitude journal is worth

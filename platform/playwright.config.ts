@@ -22,6 +22,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       GRATIFI_DEMO_MODE: "true",
+      // The e2e suite covers the money side of dreams too; owner demos leave this unset.
+      GRATIFI_SPONSORS_ENABLED: "true",
       NEXT_PUBLIC_APP_URL: `http://localhost:${PORT}`,
       UPSTASH_REDIS_REST_URL: "",
       UPSTASH_REDIS_REST_TOKEN: ""

@@ -15,16 +15,18 @@ describe("sponsors and the Dream Fund", () => {
   beforeEach(() => {
     delete (globalThis as { __gratifiDemoData?: unknown }).__gratifiDemoData;
     process.env.GRATIFI_DEMO_MODE = "true";
+    process.env.GRATIFI_SPONSORS_ENABLED = "true";
     delete process.env.UPSTASH_REDIS_REST_URL;
   });
   afterEach(() => {
     process.env = { ...original };
   });
 
-  it("stays switched off outside demo mode unless the flag is set", async () => {
+  it("stays switched off unless the flag is set", async () => {
     expect(sponsorsEnabled({})).toBe(false);
     expect(sponsorsEnabled({ GRATIFI_SPONSORS_ENABLED: "true" })).toBe(true);
     process.env.GRATIFI_DEMO_MODE = "false";
+    delete process.env.GRATIFI_SPONSORS_ENABLED;
     // Outside demo mode the dream still shows as a vision, with the sponsor and money side hidden.
     const dream = await getDream(createDemoClient({ env: {} }), MAYA);
     expect(dream).toMatchObject({ title: "Level 2 barista course", money_linked: false, sponsor_name: null, fund_left_pence: null });
