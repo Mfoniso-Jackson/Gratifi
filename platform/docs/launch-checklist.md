@@ -165,6 +165,17 @@ Use this checklist after the repo is deployed and before taking live payments.
   kept. Managers can't see it.
 - Add the "Keep this one" privacy wording to the lawyer's review.
 
+## Share links and leavers (migration 023)
+
+- Apply `supabase/migrations/023_thank_you_shares.sql`. Staff can make a private link to the notes
+  they've kept, for example for a future employer. No read policies: only server code reads it, and
+  managers can't see whether someone shared.
+- When someone leaves, managers mark them as left on the Staff page. They stop getting new thanks,
+  but keep their notes and link. "Unlink (wrong person)" is only for an invite sent to the wrong
+  email.
+- Add to the lawyer's review: customers' notes shown to a third party at the staff member's request,
+  and whether the tip page should say so.
+
 ## Automatic checks
 
 - Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and

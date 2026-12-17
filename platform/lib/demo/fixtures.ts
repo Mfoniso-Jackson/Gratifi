@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { HashService } from "@/lib/services/HashService";
 import { defaultChecklist } from "@/lib/services/PilotService";
 import { buildMerkleBatch } from "@/lib/anchoring/merkle";
 import { coverFeePence } from "@/lib/payments/fees";
@@ -159,7 +160,8 @@ export function buildDemoData(): Record<string, Row[]> {
       amount_pence: amounts[i % amounts.length],
       currency: "GBP",
       message: messages[i % messages.length],
-      message_hash: hex(`demo-message-${i}`),
+      // Real fingerprints, so a shared note can be checked against the record in demo mode too.
+      message_hash: new HashService().messageHash(messages[i % messages.length], hex(`demo-salt-${i}`)),
       recognition_hash: recognitionHash,
       stripe_payment_intent_id: `pi_demo_${String(i + 1).padStart(4, "0")}`,
       stripe_status: "paid",
@@ -410,6 +412,11 @@ export function buildDemoData(): Record<string, Row[]> {
     { id: demoUuid("de30e33b", 9), worker_id: workers[0].id, recognition_event_id: null, note_id: thank_you_notes[0].id, created_at: daysAgo(0) }
   ];
 
+  // Maya's share link (migration 023), so the shared page can be shown in a demo.
+  const thank_you_shares: Row[] = [
+    { id: demoUuid("de30e44c", 1), token: "demo-maya-thank-yous-001", worker_id: workers[0].id, created_at: daysAgo(0), revoked_at: null }
+  ];
+
   const recognition_salts: Row[] = recognition_events.map((event, i) => ({ recognition_id: event.id, salt: hex(`demo-salt-${i}`) }));
 
   return {
@@ -430,6 +437,7 @@ export function buildDemoData(): Record<string, Row[]> {
     qr_scans,
     staff_tip_views,
     thank_you_notes,
-    kept_notes
+    kept_notes,
+    thank_you_shares
   };
 }

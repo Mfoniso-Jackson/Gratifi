@@ -54,6 +54,18 @@ async function inviteStaff(formData: FormData) {
   revalidatePath("/admin/workers");
 }
 
+/**
+ * Someone leaving is marked as left, not unlinked: they stop getting new tips here, but keep their
+ * notes, kept notes and share link (product rule 5: a worker's record moves with them).
+ */
+async function setLeft(formData: FormData) {
+  "use server";
+  const { db, worker } = await workerYouManage(String(formData.get("workerId")));
+  await db.from("workers").update({ status: formData.get("left") === "yes" ? "inactive" : "active" }).eq("id", worker.id);
+  revalidatePath("/admin/workers");
+}
+
+/** Only for an invite sent to the wrong person: it cuts the account off from these notes. */
 async function removeStaffAccess(formData: FormData) {
   "use server";
   const { db, worker } = await workerYouManage(String(formData.get("workerId")));
@@ -126,6 +138,7 @@ export default async function WorkersPage() {
         </section>
       )}
       <p className="mt-2 text-ink/70">Invite staff by email so they can see their own tips and thank-you notes at <span className="font-mono text-sm">/staff</span>.</p>
+      <p className="mt-1 text-sm text-ink/60">When someone leaves, mark them as left. They stop getting new thanks here, but their notes stay theirs.</p>
       <form action={createWorker} className="mt-6 grid gap-3 rounded-md border border-ink/10 bg-white p-4 md:grid-cols-[1fr_1fr_1fr_1fr_auto]">
         <select name="venueId" required className="rounded-md border border-ink/15 px-3 py-2">
           {(venues.data ?? []).map((venue: any) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}
@@ -139,15 +152,25 @@ export default async function WorkersPage() {
         {(workers.data ?? []).map((worker: any) => (
           <div key={worker.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ink/10 bg-white p-4">
             <div>
-              <p className="font-semibold">{worker.display_name}</p>
+              <p className="font-semibold">
+                {worker.display_name}
+                {worker.status === "inactive" && <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-xs font-normal text-ink/70 ring-1 ring-ink/10">Left</span>}
+              </p>
               <p className="text-sm text-ink/60">{worker.role} at {worker.venues?.name}</p>
               <Link href={`/admin/workers/${worker.id}/card`} className="text-sm underline underline-offset-2">QR and NFC card</Link>
             </div>
+            <form action={setLeft} className="text-sm">
+              <input type="hidden" name="workerId" value={worker.id} />
+              <input type="hidden" name="left" value={worker.status === "inactive" ? "no" : "yes"} />
+              <button className="text-ink/70 underline underline-offset-2">{worker.status === "inactive" ? "Mark as back" : "Mark as left"}</button>
+            </form>
             {worker.user_id ? (
-              <form action={removeStaffAccess} className="flex items-center gap-3 text-sm">
+              <form action={removeStaffAccess} className="flex flex-wrap items-center gap-3 text-sm">
                 <span className="rounded-full bg-mint px-2.5 py-0.5 text-[#1f5c34]">Can sign in</span>
                 <input type="hidden" name="workerId" value={worker.id} />
-                <button className="text-ink/60 underline">Remove access</button>
+                <button className="text-ink/60 underline" title="Only if the wrong person was invited. Someone leaving keeps their notes: mark them as left instead.">
+                  Unlink (wrong person)
+                </button>
               </form>
             ) : (
               <form action={inviteStaff} className="flex flex-wrap items-center gap-2 text-sm">

@@ -14,6 +14,9 @@ The note is the point; the tip is optional.
 2. Where they read their notes: the staff view at `/staff` after signing in. Show them **Keep this
    one** under a note: it saves the notes that mean something to them at the top of their page. Only
    they can see which ones they keep, and they stay theirs.
+   Once they've kept a note, they can **make a share link** to show those notes to anyone, such as a
+   future employer. Tell them plainly: the notes go with them if they change jobs, and they can switch
+   the link off at any time.
 3. Where their tips go, using the card below.
 4. Their dream, if they'd like to share one: what they're working toward, such as a business of their
    own, a course or a trip. They add it on their staff page, their manager approves it, and customers
@@ -69,3 +72,9 @@ Notes go straight to staff, so a hurtful one can arrive. If it happens:
 - Which note this week stuck with you?
 - Did the tips reach you as you expected?
 - Were there awkward moments?
+
+## When Someone Leaves
+
+Mark them as left on the Staff page. Their badge stops working for new thanks, but their notes, kept
+notes and share link stay theirs. Don't use "Unlink (wrong person)" for a leaver: that's only for an
+invite sent to the wrong email, and it cuts them off from their notes.

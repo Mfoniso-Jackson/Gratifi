@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth/staff";
+import { createShare, revokeShares } from "@/lib/services/ShareService";
 import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { latestDreamRow, readDreamProposal, type DreamProposalErrors } from "@/lib/dreams/DreamService";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -57,5 +58,19 @@ export async function toggleKeptNote(formData: FormData) {
   const workers = await requireStaff();
   const kind = formData.get("kind") === "note" ? "note" : "tip";
   await toggleKept(createServiceClient(), workers.map((w) => w.id), kind, String(formData.get("id")));
+  revalidatePath("/staff");
+}
+
+/** Makes a private link to the notes the staff member has kept. Any earlier link stops working. */
+export async function createShareLink() {
+  const workers = await requireStaff();
+  await createShare(createServiceClient(), workers.map((w) => w.id));
+  revalidatePath("/staff");
+}
+
+/** Switches off the staff member's share link. */
+export async function revokeShareLink() {
+  const workers = await requireStaff();
+  await revokeShares(createServiceClient(), workers.map((w) => w.id));
   revalidatePath("/staff");
 }

@@ -91,15 +91,16 @@ export function matchCustomerTips(events: any[], request: { venue_name: string |
 
 /** A readable copy of everything held about a staff member. */
 export async function exportStaffData(db: any, workerIds: string[]) {
-  if (workerIds.length === 0) return { staff_records: [], tips: [], notes: [], kept_notes: [], dreams: [] };
-  const [workers, tips, dreams, notes, kept] = await Promise.all([
+  if (workerIds.length === 0) return { staff_records: [], tips: [], notes: [], kept_notes: [], share_links: [], dreams: [] };
+  const [workers, tips, dreams, notes, kept, shares] = await Promise.all([
     db.from("workers").select("id, display_name, role, photo_url, status, created_at, venues(name)").in("id", workerIds),
     db.from("recognition_events").select("id, created_at, amount_pence, currency, message, stripe_status, recognition_hash").in("worker_id", workerIds),
     db.from("worker_dreams").select("id, title, story, target_pence, funded_pence, status, created_at").in("worker_id", workerIds),
     db.from("thank_you_notes").select("id, created_at, message").in("worker_id", workerIds),
-    db.from("kept_notes").select("recognition_event_id, note_id, created_at").in("worker_id", workerIds)
+    db.from("kept_notes").select("recognition_event_id, note_id, created_at").in("worker_id", workerIds),
+    db.from("thank_you_shares").select("token, created_at, revoked_at").in("worker_id", workerIds)
   ]);
-  return { staff_records: workers.data ?? [], tips: tips.data ?? [], notes: notes.data ?? [], kept_notes: kept.data ?? [], dreams: dreams.data ?? [] };
+  return { staff_records: workers.data ?? [], tips: tips.data ?? [], notes: notes.data ?? [], kept_notes: kept.data ?? [], share_links: shares.data ?? [], dreams: dreams.data ?? [] };
 }
 
 export async function exportTips(db: any, recognitionIds: string[]) {
@@ -133,6 +134,7 @@ export async function eraseStaff(db: any, workerIds: string[], deleteAuthUser: (
     // Notes without a tip are only words about this person, so they go entirely.
     await db.from("thank_you_notes").delete().eq("worker_id", id);
     await db.from("kept_notes").delete().eq("worker_id", id);
+    await db.from("thank_you_shares").delete().eq("worker_id", id);
     for (const tip of tips) await db.from("recognition_salts").delete().eq("recognition_id", tip.id);
     await db.from("worker_dreams").update({ title: "Withdrawn", story: null, status: "withdrawn", show_on_wall: false }).eq("worker_id", id);
   }

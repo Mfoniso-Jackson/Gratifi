@@ -9,4 +9,4 @@ export function publicPaths(env: Record<string, string | undefined> = process.en
 }
 
 /** Areas that must never be listed: sign-in, staff, admin, payments and the API. */
-export const PRIVATE_PATHS = ["/admin", "/staff", "/api", "/tip", "/v", "/success", "/demo"];
+export const PRIVATE_PATHS = ["/admin", "/staff", "/api", "/tip", "/v", "/success", "/demo", "/thanks"];

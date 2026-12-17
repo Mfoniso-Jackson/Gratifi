@@ -7,7 +7,9 @@ import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { dreamView, latestDreamRow } from "@/lib/dreams/DreamService";
 import { DreamCard } from "@/components/DreamCard";
 import { DreamForm } from "./DreamForm";
-import { toggleKeptNote, withdrawMyDream } from "./actions";
+import { createShareLink, revokeShareLink, toggleKeptNote, withdrawMyDream } from "./actions";
+import { activeShareToken } from "@/lib/services/ShareService";
+import { appConfig } from "@/lib/config";
 import { keptKey, keptSet } from "@/lib/services/KeptNoteService";
 import { recordTipView } from "@/lib/services/StaffService";
 import { mergeThanks } from "@/lib/services/NoteService";
@@ -47,8 +49,14 @@ export default async function StaffPage() {
   const isKept = (item: any) => kept.has(keptKey(item.kind, item.id));
   const keptThanks = thanks.filter((item: any) => item.message && isKept(item));
   const summary = staffSummary(events);
-  const me = workers.at(0);
-  const venueNames = workers.map((w) => w.venues?.name).filter(Boolean).join(" and ");
+  // A record at a venue the person has left stays theirs to read and share; the dream lives on a current one.
+  const me = workers.find((w) => w.status !== "inactive") ?? workers.at(0);
+  const venueNames = workers
+    .filter((w) => w.venues?.name)
+    .map((w) => (w.status === "inactive" ? `${w.venues.name} (before)` : w.venues.name))
+    .join(" and ");
+  const shareToken = await activeShareToken(db, ids);
+  const shareUrl = shareToken ? `${appConfig.appUrl}/thanks/${shareToken}` : null;
   const myDream = dreamsEnabled() ? await latestDreamRow(db, me.id) : null;
   const myDreamView = myDream && (myDream.status === "active" || myDream.status === "funded") ? await dreamView(db, myDream) : null;
 
@@ -121,6 +129,36 @@ export default async function StaffPage() {
             </div>
           </section>
         )}
+
+        <section className="mt-10" aria-labelledby="share-heading">
+          <h2 id="share-heading" className="text-xl font-semibold">Share your thank-yous</h2>
+          <p className="mt-1 text-sm text-ink/60">
+            Make a private link that shows the notes you&apos;ve kept, for example to show a future employer. It shows your first name,
+            the notes and where you worked. Never tip amounts or who sent them. Your notes stay yours if you move jobs, and you can
+            switch the link off at any time.
+          </p>
+          {shareUrl ? (
+            <div className="mt-3 grid gap-3 rounded-xl border border-ink/10 bg-white p-4">
+              <label className="grid gap-1 text-sm">
+                <span className="font-medium">Your link</span>
+                <input readOnly value={shareUrl} className="w-full rounded-md border border-ink/15 bg-paper px-3 py-2 font-mono text-sm" />
+              </label>
+              <div className="flex flex-wrap gap-3 text-sm">
+                <Link href={shareUrl.replace(appConfig.appUrl, "")} className="font-medium underline underline-offset-4">See what others see</Link>
+                <form action={revokeShareLink}>
+                  <button className="text-ink/70 underline underline-offset-4">Switch off this link</button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <form action={createShareLink} className="mt-3">
+              <button disabled={keptThanks.length === 0} className="min-h-[44px] rounded-full bg-ink px-5 text-sm font-medium text-white disabled:opacity-60">
+                Make a share link
+              </button>
+              {keptThanks.length === 0 && <p className="mt-2 text-sm text-ink/60">Keep a note first, with &ldquo;Keep this one&rdquo; below.</p>}
+            </form>
+          )}
+        </section>
 
         <h2 className="mt-10 text-xl font-semibold">What customers said</h2>
         <div className="mt-3 grid gap-3">

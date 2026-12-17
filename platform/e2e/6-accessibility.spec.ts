@@ -13,7 +13,9 @@ for (const [name, path] of [
   ["venue page", "/v/demo-cafe"],
   ["staff tip page", "/tip/de30b002-0000-4000-8000-000000000001"],
   ["staff tip page with card fee option", "/tip/de30b002-0000-4000-8000-000000000002"],
-  ["privacy page", "/privacy"]
+  ["privacy page", "/privacy"],
+  ["shared thank-yous page", "/thanks/demo-maya-thank-yous-001"],
+  ["demo page", "/demo"]
 ] as const) {
   test(`${name} has no serious accessibility problems`, async ({ page }) => {
     await page.goto(path);

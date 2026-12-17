@@ -10,7 +10,7 @@ Paths are under `platform/`.
 | --- | --- | --- | --- |
 | Currency in tips | `lib/services/RecognitionEngine.ts` (`currency: z.literal("GBP")`), `lib/types/domain.ts` | Every tip is GBP | Currency per venue; validate against the venue's currency |
 | Currency in Stripe calls | `lib/services/PaymentService.ts`, `lib/billing/BillingService.ts`, `lib/sponsors/InvoiceService.ts`, `lib/payouts/ReversalService.ts` (`"gbp"`) | Charges, plans, invoices and transfers in GBP | Pass the venue's or sponsor's currency through |
-| Money formatting | About 26 files format with `£`; about 17 use the `en-GB` locale (including the weekly summary dates) | Pounds and UK dates everywhere | One shared `formatMoney(amount, currency, locale)` and date helper |
+| Money formatting | About 26 files format with `£`; about 17 use the `en-GB` locale (including the weekly summary and share page dates) | Pounds and UK dates everywhere | One shared `formatMoney(amount, currency, locale)` and date helper |
 | Column and field names | `amount_pence`, `fee_covered_pence`, `net_gbp` in the payroll export | Pence and GBP in names | Keep minor units, but treat names as "minor units"; add a currency column where missing |
 | Card fee rate | `lib/payments/fees.ts` (1.5% + 20p) | Stripe's UK standard rate | Rate per country, from configuration |
 | Tip amounts | `components/DreamTipForm.tsx` (£3, £5, £10, £20), `MIN_TIP_AMOUNT_PENCE` | Round pound amounts | Per-country presets; percentages where a bill amount is known (US) |

@@ -57,6 +57,12 @@ export default function PrivacyPage() {
           later. Please don&apos;t include your own name or contact details in it. Notes without a tip don&apos;t go into the permanent
           record.
         </p>
+        <p className="mt-2">
+          Your note belongs to the person you thanked as much as to the venue. If they choose to keep it, they can share it with a
+          private link, for example with a future employer. The link shows your words, the venue and the month, and whether a tip
+          came with it. Never your name, card details or the amount.
+        </p>
+        <ForReview>Whether customers need to be told this on the tip page itself, and whether sharing a customer&apos;s note with a third party at the staff member&apos;s request needs a separate lawful basis.</ForReview>
         <h3>If you receive tips</h3>
         <ul>
           <li>Your display name, role, venue and a photo if your manager adds one.</li>
@@ -65,6 +71,11 @@ export default function PrivacyPage() {
           <li>
             The notes you choose to keep with &ldquo;Keep this one&rdquo;. Only you can see which ones. Your manager can&apos;t, and
             we only count how many staff kept at least one note.
+          </li>
+          <li>
+            If you make a share link: the link, when you made it and when you switched it off. Anyone with the link sees your first
+            name, the notes you&apos;ve kept, where you worked and the month of each note. Your manager can&apos;t see whether you
+            shared. If you leave a venue, your notes and your link stay yours.
           </li>
           <li>How many times your QR code or NFC badge was scanned or tapped. This doesn&apos;t identify the customer.</li>
           <li>
