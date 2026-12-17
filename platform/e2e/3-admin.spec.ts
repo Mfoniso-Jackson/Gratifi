@@ -96,3 +96,13 @@ test("a manager hides a hurtful note and it disappears", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Hide note to / })).toHaveCount(before - 1);
   await expect(page.getByText("Note hidden").first()).toBeVisible();
 });
+
+test("an owner reads this week's thank-yous, ready for the team meeting", async ({ page }) => {
+  await page.goto("/admin/summary");
+  await expect(page.getByRole("heading", { name: "This week's thank-yous" })).toBeVisible();
+  const cafe = page.getByRole("region", { name: "Juniper & Oak Café" });
+  await expect(cafe.getByText(/thank-yous? this week/)).toBeVisible();
+  await expect(cafe.getByRole("heading", { name: "Maya" })).toBeVisible();
+  await page.getByRole("link", { name: "The week before" }).click();
+  await expect(page).toHaveURL(/week=previous/);
+});

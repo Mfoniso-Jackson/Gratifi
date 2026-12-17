@@ -44,6 +44,14 @@ Under the scorecard, the page also shows how many pilot staff have kept at least
 "Keep this one". It isn't a target. It's an early sign of whether a private gratitude journal is worth
 building after the pilot. Only the count is shown, never which notes anyone kept.
 
+Two pilot features have no scorecard number, so ask about them in the interviews instead:
+
+- **Note starters** on the tip page (tappable phrases like "So patient with me."). They aim to lift
+  "Tips with a note". There's no before-and-after comparison, so ask staff whether notes feel
+  personal or copied.
+- **This week** (`/admin/summary`): each owner's weekly summary. Ask whether they opened it and read
+  any of it to their team (question 5 for owners in `docs/strategy/customer-assumptions.md`).
+
 Set each venue's start date on its pilot profile, so set-up tests aren't counted.
 
 ## Exporting

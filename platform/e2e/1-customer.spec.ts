@@ -117,3 +117,13 @@ test("staff keep a note they love, and can let it go again", async ({ page }) =>
   await page.getByRole("button", { name: "Kept", pressed: true }).last().click();
   await expect(page.getByRole("button", { name: "Kept", pressed: true })).toHaveCount(2);
 });
+
+test("note starters help a customer begin their note, and they can add their own words", async ({ page }) => {
+  await page.goto("/tip/de30b002-0000-4000-8000-000000000002");
+  const ideas = page.getByRole("group", { name: "Ideas to start your note" });
+  await ideas.getByRole("button", { name: "Add “So patient with me.” to your note" }).click();
+  await ideas.getByRole("button", { name: "Add “You made my day.” to your note" }).click();
+  await expect(page.getByLabel(/Your note/)).toHaveValue("So patient with me. You made my day.");
+  // Nothing is chosen for them: no amount is selected by tapping a starter.
+  await expect(page.locator('input[name="amountPence"]:checked')).toHaveCount(0);
+});

@@ -9,7 +9,7 @@ type DemoData = Record<string, Row[]>;
 
 /**
  * A minimal stand-in for the subset of the Supabase query builder this app uses: select (with one
- * level of embedded relations), insert, update, upsert, delete, eq, in, order, limit, single and maybeSingle.
+ * level of embedded relations), insert, update, upsert, delete, eq, in, gte, order, limit, single and maybeSingle.
  *
  * Where the data lives:
  * - With Upstash Redis configured (UPSTASH_REDIS_REST_URL/TOKEN), the whole demo dataset is one
@@ -135,6 +135,12 @@ class DemoQuery implements PromiseLike<Result> {
 
   in(column: string, values: unknown[]) {
     this.filters.push((row) => values.includes(row[column]));
+    return this;
+  }
+
+  /** Greater than or equal, for dates as ISO strings and for numbers. */
+  gte(column: string, value: string | number) {
+    this.filters.push((row) => row[column] !== null && row[column] !== undefined && (row[column] as string | number) >= value);
     return this;
   }
 

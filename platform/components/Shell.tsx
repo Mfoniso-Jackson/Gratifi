@@ -94,6 +94,7 @@ export async function AdminShell({ children, nav = true }: { children: React.Rea
   // Pilot tools and protocol status are for GratiFi staff; venue owners see their own venues only.
   const links = [
     ["/admin", "Overview", true],
+    ["/admin/summary", "This week", true],
     ["/admin/pilot", "Pilot", isAdmin],
     ["/admin/sponsors", "Sponsors", isAdmin],
     ["/admin/venues", isAdmin ? "Venues" : "My venues", true],

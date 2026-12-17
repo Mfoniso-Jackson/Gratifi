@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Dream } from "@/lib/dreams/DreamService";
 import { dreamContribution } from "@/lib/dreams/math";
 import { coverFeePence } from "@/lib/payments/fees";
+import { addStarter, DREAM_STARTER, NOTE_STARTERS } from "@/lib/notes/starters";
 
 const amounts = [300, 500, 1000, 2000];
 
@@ -37,6 +38,8 @@ export function DreamTipForm({
   const moneyDream = dream?.money_linked ? dream : null;
   const [linked, setLinked] = useState(Boolean(moneyDream));
   const [coverFee, setCoverFee] = useState(false);
+  const [note, setNote] = useState("");
+  const starters = dream ? [...NOTE_STARTERS, DREAM_STARTER] : [...NOTE_STARTERS];
   const fee = tipping ? coverFeePence(tip) : 0;
   const preview = moneyDream && linked && tipping ? dreamContribution(moneyDream, tip) : null;
   const afterPercent = preview && moneyDream ? Math.min(100, Math.round((preview.after / moneyDream.target_pence) * 100)) : 0;
@@ -52,13 +55,30 @@ export function DreamTipForm({
         </label>
       </div>
 
-      <label className="grid gap-2">
-        <span className="text-sm font-medium">
+      <div className="grid gap-2">
+        <label htmlFor="note" className="text-sm font-medium">
           Your note{" "}
           {tipping && <span className="font-normal text-ink/60">(optional with a tip)</span>}
-        </span>
+        </label>
+        {/* Starters help people who aren't sure what to write. Tapping one adds it; they can change it. */}
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Ideas to start your note">
+          {starters.map((starter) => (
+            <button
+              key={starter}
+              type="button"
+              onClick={() => setNote((current) => addStarter(current, starter))}
+              aria-label={`Add “${starter}” to your note`}
+              className="min-h-[40px] shrink-0 whitespace-nowrap rounded-full bg-white px-3 text-sm text-ink/80 ring-1 ring-ink/15 hover:ring-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+            >
+              {starter}
+            </button>
+          ))}
+        </div>
         <textarea
+          id="note"
           name="message"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
           required={!tipping}
           minLength={tipping ? undefined : 2}
           maxLength={280}
@@ -66,7 +86,7 @@ export function DreamTipForm({
           placeholder={dream ? `What did ${workerName} do that made your day? Or wish them luck with their dream.` : `What did ${workerName} do that made your day?`}
           className="rounded-xl border border-ink/15 bg-white px-4 py-3 outline-none focus:border-ink/40"
         />
-      </label>
+      </div>
 
       <fieldset>
         <legend className="text-sm font-medium">

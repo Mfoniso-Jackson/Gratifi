@@ -12,7 +12,8 @@
 
 1. Explain GratiFi as a thank-you and recognition tool.
 2. Add workers who want to participate, with their consent for name and photo.
-3. Show the owner the admin dashboard.
+3. Show the owner the admin dashboard, and **This week**: what customers thanked each person for,
+   ready to read out at a team meeting. Suggest they try it once in the first week.
 4. Place venue and worker QR codes.
 5. Run one test recognition, then show each staff member their page and notes (five minutes each).
 6. Schedule a follow-up date before leaving.
