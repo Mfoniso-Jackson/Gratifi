@@ -33,7 +33,8 @@ export const MIGRATION_PROBES = [
   { migration: "018_pilot_scorecard", table: "staff_tip_views", columns: "worker_id" },
   { migration: "018_pilot_scorecard", table: "venues", columns: "owner_would_pay" },
   { migration: "018_pilot_scorecard", table: "recognition_events", columns: "note_hidden_at" },
-  { migration: "020_thank_you_notes", table: "thank_you_notes", columns: "id" }
+  { migration: "020_thank_you_notes", table: "thank_you_notes", columns: "id" },
+  { migration: "022_kept_notes", table: "kept_notes", columns: "id" }
 ];
 
 /** Migrations that only change who can read what, or a column's rules. A read can't detect them, so they're listed for the person to confirm. */

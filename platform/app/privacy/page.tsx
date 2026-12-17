@@ -62,6 +62,10 @@ export default function PrivacyPage() {
           <li>Your display name, role, venue and a photo if your manager adds one.</li>
           <li>Your email address, if you&apos;re invited to sign in and see your own tips.</li>
           <li>The tips and notes you receive (including notes sent without a tip), and any dream you share (its title, story and progress).</li>
+          <li>
+            The notes you choose to keep with &ldquo;Keep this one&rdquo;. Only you can see which ones. Your manager can&apos;t, and
+            we only count how many staff kept at least one note.
+          </li>
           <li>How many times your QR code or NFC badge was scanned or tapped. This doesn&apos;t identify the customer.</li>
           <li>
             The days you open your own tips page (one record per day, not each visit). We use this only to see whether staff find

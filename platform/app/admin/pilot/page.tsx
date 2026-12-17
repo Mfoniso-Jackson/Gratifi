@@ -4,6 +4,7 @@ import { AdminShell, Stat } from "@/components/Shell";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatMoney, percent, PilotService } from "@/lib/services/PilotService";
 import { pilotScorecard } from "@/lib/services/PilotScorecard";
+import { staffWhoKept } from "@/lib/services/KeptNoteService";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +12,14 @@ export default async function PilotDashboardPage() {
   await requireGlobalAdmin();
   const db = createServiceClient();
   const metrics = await new PilotService(db).listPilotVenues();
-  const [workers, scans, tips, views, notes] = await Promise.all([
+  const [workers, scans, tips, views, notes, keptRows] = await Promise.all([
     db.from("workers").select("id, venue_id, status"),
     db.from("qr_scans").select("venue_id, created_at"),
     db.from("recognition_events").select("venue_id, created_at, message, stripe_status"),
     db.from("staff_tip_views").select("worker_id, viewed_on"),
-    db.from("thank_you_notes").select("venue_id, created_at")
+    db.from("thank_you_notes").select("venue_id, created_at"),
+    // Only who kept something is read, never which notes: the count below is all the pilot shows.
+    db.from("kept_notes").select("worker_id")
   ]);
   const scorecard = pilotScorecard({
     venues: metrics.map((m) => m.venue),
@@ -26,6 +29,9 @@ export default async function PilotDashboardPage() {
     views: views.data ?? [],
     notes: notes.data ?? []
   });
+  const pilotVenueIds = new Set(metrics.filter((m) => ["live", "completed"].includes(String(m.venue.pilot_status))).map((m) => m.venue.id));
+  const pilotStaffIds = ((workers.data ?? []) as any[]).filter((w) => pilotVenueIds.has(w.venue_id) && w.status !== "inactive").map((w) => w.id);
+  const keptCount = staffWhoKept((keptRows.data ?? []) as any[], pilotStaffIds);
   const totals = metrics.reduce(
     (acc, item) => ({
       venues: acc.venues + (item.venue.pilot_status !== "completed" ? 1 : 0),
@@ -69,6 +75,10 @@ export default async function PilotDashboardPage() {
             </div>
           ))}
         </div>
+        <p className="mt-4 text-sm text-ink/70">
+          Early sign for a gratitude journal: <span className="font-semibold text-ink">{keptCount} of {pilotStaffIds.length}</span> pilot
+          staff have kept at least one note. Which notes they keep stays private.
+        </p>
       </section>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -158,11 +158,18 @@ Use this checklist after the repo is deployed and before taking live payments.
   sponsor matching) is allowed, including at venues that share tips among staff. Until then, leave
   `GRATIFI_SPONSORS_ENABLED` off.
 
+## Keep this one (migration 022)
+
+- Apply `supabase/migrations/022_kept_notes.sql`. Staff can star notes that meant something to them.
+  The table has no read policies on purpose: only the staff member's own page shows which notes they
+  kept. Managers can't see it.
+- Add the "Keep this one" privacy wording to the lawyer's review.
+
 ## Automatic checks
 
 - Run `node --env-file=.env.production.local scripts/check-launch.mjs --test` before the test run, and
   without `--test` before the first real tip. It checks settings, every database change from 014 on,
-  that public reads are closed (016), notes without a tip (020), dreams without a cost (021), and the Stripe webhook. It changes
+  that public reads are closed (016), notes without a tip (020), dreams without a cost (021), kept notes (022), and the Stripe webhook. It changes
   nothing.
 - It also compares the last 7 days of paid tips in Stripe with the tips GratiFi recorded. If any are
   missing, the webhook isn't delivering: check Stripe, Developers, Webhooks, recent deliveries. Make a

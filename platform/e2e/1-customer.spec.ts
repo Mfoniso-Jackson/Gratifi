@@ -68,7 +68,7 @@ test("a customer sends a note without a tip, and the manager can remove it", asy
 
 test("staff see notes sent without a tip among their thank-yous", async ({ page }) => {
   await page.goto("/staff");
-  await expect(page.getByText("“No tip today, but you turned my whole morning around. Thank you!”")).toBeVisible();
+  await expect(page.getByRole("paragraph").filter({ hasText: "“No tip today, but you turned my whole morning around. Thank you!”" })).toBeVisible();
 });
 
 test("choosing an amount and then No tip goes back to a free note", async ({ page }) => {
@@ -103,4 +103,17 @@ test("privacy notice and terms are linked from every public page", async ({ page
   await expect(page.getByText("Draft for legal review.")).toBeVisible();
   await page.locator("footer").getByRole("link", { name: "Terms" }).click();
   await expect(page.getByRole("heading", { name: "Terms", exact: true })).toBeVisible();
+});
+
+test("staff keep a note they love, and can let it go again", async ({ page }) => {
+  await page.goto("/staff");
+  const kept = page.getByRole("region", { name: "Notes you've kept" });
+  await expect(kept).toBeVisible();
+  await expect(kept.getByText("“No tip today, but you turned my whole morning around. Thank you!”")).toBeVisible();
+
+  const first = page.getByRole("button", { name: "Keep this one" }).first();
+  await first.click();
+  await expect(page.getByRole("button", { name: "Kept", pressed: true })).toHaveCount(3);
+  await page.getByRole("button", { name: "Kept", pressed: true }).last().click();
+  await expect(page.getByRole("button", { name: "Kept", pressed: true })).toHaveCount(2);
 });

@@ -403,6 +403,13 @@ export function buildDemoData(): Record<string, Row[]> {
     };
   });
 
+  // Notes Maya chose to keep (migration 022).
+  const mayaTips = recognition_events.filter((e) => e.worker_id === workers[0].id && e.message);
+  const kept_notes: Row[] = [
+    ...mayaTips.slice(0, 1).map((e, i) => ({ id: demoUuid("de30e33b", i + 1), worker_id: workers[0].id, recognition_event_id: e.id, note_id: null, created_at: daysAgo(1) })),
+    { id: demoUuid("de30e33b", 9), worker_id: workers[0].id, recognition_event_id: null, note_id: thank_you_notes[0].id, created_at: daysAgo(0) }
+  ];
+
   const recognition_salts: Row[] = recognition_events.map((event, i) => ({ recognition_id: event.id, salt: hex(`demo-salt-${i}`) }));
 
   return {
@@ -422,6 +429,7 @@ export function buildDemoData(): Record<string, Row[]> {
     sponsor_views,
     qr_scans,
     staff_tip_views,
-    thank_you_notes
+    thank_you_notes,
+    kept_notes
   };
 }

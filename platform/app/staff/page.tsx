@@ -7,7 +7,8 @@ import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { dreamView, latestDreamRow } from "@/lib/dreams/DreamService";
 import { DreamCard } from "@/components/DreamCard";
 import { DreamForm } from "./DreamForm";
-import { withdrawMyDream } from "./actions";
+import { toggleKeptNote, withdrawMyDream } from "./actions";
+import { keptKey, keptSet } from "@/lib/services/KeptNoteService";
 import { recordTipView } from "@/lib/services/StaffService";
 import { mergeThanks } from "@/lib/services/NoteService";
 
@@ -42,6 +43,9 @@ export default async function StaffPage() {
   );
   const notes = ((await db.from("thank_you_notes").select("*").in("worker_id", ids)).data ?? []) as any[];
   const thanks = mergeThanks(events, notes);
+  const kept = keptSet(((await db.from("kept_notes").select("worker_id, recognition_event_id, note_id").in("worker_id", ids)).data ?? []) as any[]);
+  const isKept = (item: any) => kept.has(keptKey(item.kind, item.id));
+  const keptThanks = thanks.filter((item: any) => item.message && isKept(item));
   const summary = staffSummary(events);
   const me = workers.at(0);
   const venueNames = workers.map((w) => w.venues?.name).filter(Boolean).join(" and ");
@@ -103,6 +107,21 @@ export default async function StaffPage() {
           </section>
         )}
 
+        {keptThanks.length > 0 && (
+          <section className="mt-10" aria-labelledby="kept-heading">
+            <h2 id="kept-heading" className="text-xl font-semibold">Notes you&apos;ve kept</h2>
+            <p className="mt-1 text-sm text-ink/60">Only you can see which notes you keep. They stay yours.</p>
+            <div className="mt-3 grid gap-3">
+              {keptThanks.map((item: any) => (
+                <figure key={`kept-${item.id}`} className="rounded-xl bg-mint/60 p-4">
+                  <blockquote className="leading-7">&ldquo;{item.message}&rdquo;</blockquote>
+                  <figcaption className="mt-1 text-sm text-ink/60">{day(item.created_at)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
         <h2 className="mt-10 text-xl font-semibold">What customers said</h2>
         <div className="mt-3 grid gap-3">
           {thanks.length === 0 && (
@@ -120,6 +139,19 @@ export default async function StaffPage() {
                 </span>
               </div>
               <p className="mt-1 leading-7 text-ink/80">{event.message ? `“${event.message}”` : <span className="text-ink/60">No note</span>}</p>
+              {event.message && (
+                <form action={toggleKeptNote} className="mt-2">
+                  <input type="hidden" name="kind" value={event.kind} />
+                  <input type="hidden" name="id" value={event.id} />
+                  <button
+                    aria-pressed={isKept(event)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink/70 ring-1 ring-ink/15 hover:text-ink aria-pressed:bg-ink aria-pressed:text-white aria-pressed:ring-ink"
+                  >
+                    <span aria-hidden="true">{isKept(event) ? "★" : "☆"}</span>
+                    {isKept(event) ? "Kept" : "Keep this one"}
+                  </button>
+                </form>
+              )}
             </div>
           ))}
         </div>

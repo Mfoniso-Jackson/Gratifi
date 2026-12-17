@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/auth/staff";
 import { dreamsEnabled, sponsorsEnabled } from "@/lib/features";
 import { latestDreamRow, readDreamProposal, type DreamProposalErrors } from "@/lib/dreams/DreamService";
 import { createServiceClient } from "@/lib/supabase/server";
+import { toggleKept } from "@/lib/services/KeptNoteService";
 
 export interface DreamFormState {
   errors: DreamProposalErrors & { form?: string };
@@ -48,5 +49,13 @@ export async function withdrawMyDream(formData: FormData) {
   const dream = (await db.from("worker_dreams").select("id, worker_id").eq("id", String(formData.get("dreamId"))).maybeSingle()).data;
   if (!dream || !workers.some((w) => w.id === dream.worker_id)) throw new Error("Dream not found.");
   await db.from("worker_dreams").update({ status: "withdrawn" }).eq("id", dream.id);
+  revalidatePath("/staff");
+}
+
+/** "Keep this one": star or unstar a note on the staff member's own page. */
+export async function toggleKeptNote(formData: FormData) {
+  const workers = await requireStaff();
+  const kind = formData.get("kind") === "note" ? "note" : "tip";
+  await toggleKept(createServiceClient(), workers.map((w) => w.id), kind, String(formData.get("id")));
   revalidatePath("/staff");
 }

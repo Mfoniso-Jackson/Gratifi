@@ -40,6 +40,10 @@ The top of `/admin/pilot` works out the four targets automatically, from venues 
 - **Owners who would pay:** owners who said yes, out of all pilot owners. Record each answer on the
   venue's pilot profile ("Day 25: would the owner pay for GratiFi?").
 
+Under the scorecard, the page also shows how many pilot staff have kept at least one note with
+"Keep this one". It isn't a target. It's an early sign of whether a private gratitude journal is worth
+building after the pilot. Only the count is shown, never which notes anyone kept.
+
 Set each venue's start date on its pilot profile, so set-up tests aren't counted.
 
 ## Exporting
